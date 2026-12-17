@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI Image Detector Without Machine Learning - Jerick Goh</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.6.3/css/font-awesome.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f8fafc;
+        }
+
+        .navbar { background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 100; }
+        .nav-container { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 2rem; }
+        .logo { font-size: 1.5rem; font-weight: 600; color: #2563eb; text-decoration: none; padding: 1.25rem 0; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { color: #64748b; text-decoration: none; padding: 1.25rem 0; transition: color 0.2s; font-weight: 500; }
+        .nav-links a:hover { color: #2563eb; }
+
+        .doc-container { display: flex; max-width: 1400px; margin: 0 auto; padding: 2rem; gap: 3rem; }
+
+        .sidebar {
+            width: 280px; flex-shrink: 0; position: sticky; top: 80px; height: fit-content;
+            background: #fff; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .sidebar h3 { font-size: 0.9rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 1rem; font-weight: 600; }
+        .sidebar nav ul { list-style: none; }
+        .sidebar nav ul li { margin-bottom: 0.5rem; }
+        .sidebar nav ul li a { display: block; color: #475569; text-decoration: none; padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.9rem; transition: all 0.2s; }
+        .sidebar nav ul li a:hover, .sidebar nav ul li a.active { background: #eff6ff; color: #2563eb; }
+        .sidebar nav ul li a.active { font-weight: 500; }
+        .sidebar nav ul ul { margin-left: 0.75rem; margin-top: 0.25rem; }
+        .sidebar nav ul ul li a { font-size: 0.82rem; padding: 0.3rem 0.75rem; }
+
+        .content { flex: 1; max-width: 900px; min-width: 0; }
+
+        .doc-header { margin-bottom: 3rem; }
+        .doc-header h1 { font-size: 2.5rem; color: #1e293b; margin-bottom: 0.5rem; line-height: 1.2; }
+        .doc-header p { font-size: 1.1rem; color: #64748b; }
+        .tags { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .tag { background: #eff6ff; color: #2563eb; font-size: 0.8rem; font-weight: 500; padding: 0.25rem 0.75rem; border-radius: 999px; }
+
+        .section { margin-bottom: 4rem; scroll-margin-top: 100px; }
+        .section h2 { font-size: 1.8rem; color: #1e293b; margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 2px solid #e2e8f0; }
+        .section h3 { font-size: 1.3rem; color: #334155; margin-top: 2rem; margin-bottom: 1rem; scroll-margin-top: 100px; }
+        .section h4 { font-size: 1.1rem; color: #475569; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+        .section p { color: #475569; margin-bottom: 1rem; line-height: 1.8; }
+        .section ul, .section ol { margin-left: 1.5rem; margin-bottom: 1rem; color: #475569; }
+        .section li { margin-bottom: 0.5rem; line-height: 1.7; }
+        .section a { color: #2563eb; }
+
+        .inline-code { background: #f1f5f9; color: #e11d48; padding: 0.2rem 0.4rem; border-radius: 4px; font-family: 'Courier New', monospace; font-size: 0.9em; }
+
+        .info-box, .warning-box, .placeholder-box { padding: 1.25rem; border-radius: 6px; margin: 1.5rem 0; }
+        .info-box { background: #eff6ff; border-left: 4px solid #2563eb; }
+        .info-box p { margin: 0; color: #1e40af; }
+        .warning-box { background: #fef3c7; border-left: 4px solid #f59e0b; }
+        .warning-box p { margin: 0; color: #92400e; }
+        .placeholder-box { background: #f1f5f9; border: 2px dashed #cbd5e1; text-align: center; padding: 2.5rem 1.5rem; }
+        .placeholder-box p { margin: 0; color: #64748b; }
+        .placeholder-box i { font-size: 2rem; color: #94a3b8; margin-bottom: 0.75rem; display: block; }
+
+        .table-wrap { overflow-x: auto; margin: 1.5rem 0; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+        th { background: #f8fafc; color: #334155; text-align: left; padding: 0.75rem 1rem; border-bottom: 2px solid #e2e8f0; font-weight: 600; }
+        td { padding: 0.75rem 1rem; border-bottom: 1px solid #f1f5f9; color: #475569; vertical-align: top; line-height: 1.6; }
+        tr:last-child td { border-bottom: none; }
+
+        .tier { display: inline-block; font-size: 0.78rem; font-weight: 600; padding: 0.15rem 0.55rem; border-radius: 4px; white-space: nowrap; }
+        .tier-signed { background: #dcfce7; color: #166534; }
+        .tier-claimed { background: #fef3c7; color: #92400e; }
+        .tier-hint { background: #e0e7ff; color: #3730a3; }
+        .tier-none { background: #f1f5f9; color: #475569; }
+
+        /* pipeline flow */
+        .flow { display: flex; flex-direction: column; gap: 0; margin: 2rem 0; }
+        .flow-step { display: flex; gap: 1rem; align-items: stretch; }
+        .flow-num { flex-shrink: 0; width: 2.5rem; display: flex; flex-direction: column; align-items: center; }
+        .flow-num span { width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #2563eb; color: #fff; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+        .flow-num::after { content: ""; flex: 1; width: 2px; background: #bfdbfe; margin: 0.25rem 0; }
+        .flow-step:last-child .flow-num::after { display: none; }
+        .flow-card { flex: 1; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+        .flow-card h4 { margin: 0 0 0.35rem 0 !important; color: #1e293b !important; font-size: 1.05rem !important; }
+        .flow-card p { margin: 0 !important; font-size: 0.93rem; }
+
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.25rem; }
+        .card h4 { margin: 0 0 0.5rem 0 !important; color: #1e293b !important; font-size: 1rem !important; }
+        .card p { margin: 0 !important; font-size: 0.92rem; }
+        .card i { color: #2563eb; margin-right: 0.4rem; }
+
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+        .stat { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.1rem 1.25rem; }
+        .stat b { display: block; font-size: 1.7rem; color: #2563eb; line-height: 1.2; }
+        .stat span { font-size: 0.88rem; color: #64748b; }
+
+        pre.report { background: #0f172a; color: #e2e8f0; padding: 1.1rem 1.25rem; border-radius: 8px; overflow-x: auto; font-family: 'Courier New', monospace; font-size: 0.82rem; line-height: 1.55; margin: 1rem 0 1.5rem; }
+
+        .chart { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem 1.25rem 0.75rem; margin: 1.5rem 0; }
+        .chart figcaption { font-weight: 600; color: #334155; font-size: 0.95rem; margin-bottom: 0.75rem; }
+        .chart svg { display: block; height: auto; overflow: visible; }
+
+        .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin: 1.5rem 0 0.5rem; }
+        .shot { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; margin: 0; }
+        .shot img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+        .shot figcaption { padding: 0.7rem 0.8rem 0.85rem; font-size: 0.85rem; color: #334155; line-height: 1.45; }
+        .shot .src { display: block; color: #64748b; font-size: 0.78rem; margin-top: 0.2rem; }
+        .shot .why { display: block; color: #475569; margin-top: 0.4rem; }
+        .credit { font-size: 0.8rem !important; color: #94a3b8 !important; }
+
+        blockquote.question { margin: 0.25rem 0 1rem; padding: 0.6rem 1rem; border-left: 4px solid #2563eb; background: #fff; color: #1e293b; font-size: 1.05rem; font-style: italic; border-radius: 0 6px 6px 0; }
+        .takeaway { background: #f1f5f9; padding: 0.75rem 1rem; border-radius: 6px; color: #334155 !important; }
+
+        .refs { font-size: 0.9rem; }
+        .refs li { margin-bottom: 0.6rem; }
+
+        .footer { text-align: center; padding: 2rem; color: #64748b; border-top: 1px solid #e2e8f0; margin-top: 2rem; background: #fff; }
+        .footer a { color: #2563eb; text-decoration: none; }
+
+        @media (max-width: 1024px) {
+            .doc-container { flex-direction: column; padding: 1rem; gap: 1.5rem; }
+            .sidebar { width: 100%; position: static; }
+        }
+        @media (max-width: 768px) {
+            .nav-container { padding: 0 1rem; }
+            .nav-links { gap: 1rem; font-size: 0.9rem; }
+            .doc-header h1 { font-size: 2rem; }
+            .section h2 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="/index.html" class="logo">JG</a>
+        <ul class="nav-links">
+            <li><a href="/index.html#about">About</a></li>
+            <li><a href="/index.html#certifications">Certifications</a></li>
+            <li><a href="/sub/projects.html">Projects</a></li>
+            <li><a href="https://linkedin.com" target="_blank">LinkedIn</a></li>
+        </ul>
+    </div>
+</nav>
+
+<div class="doc-container">
+    <aside class="sidebar">
+        <h3>Contents</h3>
+        <nav>
+            <ul>
+                <li><a href="#problem" class="active">1. The Problem</a></li>
+                <li><a href="#literature">2. Literature Review &amp; Related Work</a>
+                    <ul>
+                        <li><a href="#lit-ml">Learned detectors</a></li>
+                        <li><a href="#lit-classical">Classical forensics</a></li>
+                        <li><a href="#lit-provenance">Provenance &amp; watermarks</a></li>
+                        <li><a href="#lit-commercial">Commercial products</a></li>
+                        <li><a href="#lit-gap">The gap</a></li>
+                    </ul>
+                </li>
+                <li><a href="#project">3. The Project</a>
+                    <ul>
+                        <li><a href="#scope">Scope</a></li>
+                        <li><a href="#phones">What a phone does to a photo</a></li>
+                        <li><a href="#initial">Initial ideas</a></li>
+                        <li><a href="#pipeline">Pipeline</a></li>
+                        <li><a href="#labels">Layer 1: file labels</a></li>
+                        <li><a href="#pixels">Layer 2: pixel checks</a></li>
+                        <li><a href="#answers">How it answers</a></li>
+                    </ul>
+                </li>
+                <li><a href="#results">4. Results</a>
+                    <ul>
+                        <li><a href="#res-data">Test data</a></li>
+                        <li><a href="#res-examples">Examples</a></li>
+                        <li><a href="#res-headline">Headline</a></li>
+                        <li><a href="#res-labels">Labelled AI</a></li>
+                        <li><a href="#res-pixels">Unlabelled AI</a></li>
+                        <li><a href="#res-phones">Real photos &amp; phones</a></li>
+                        <li><a href="#res-fingerprint">Sensor fingerprint</a></li>
+                    </ul>
+                </li>
+                <li><a href="#limitations">5. Limitations &amp; Future Work</a></li>
+                <li><a href="#references">References</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="content">
+        <header class="doc-header">
+            <h1>Detecting AI Generated Images Without Machine Learning</h1>
+            <p>An evidence based image forensics tool that explains <em>why</em> it thinks an image is AI generated, using file provenance, open watermarks and the physical traces a real camera leaves behind.</p>
+            <div class="tags">
+                <span class="tag">Digital Forensics</span>
+                <span class="tag">Python</span>
+                <span class="tag">C2PA</span>
+                <span class="tag">Signal Processing</span>
+                <span class="tag">Work in progress</span>
+            </div>
+        </header>
+
+        <!-- 1. PROBLEM -->
+        <section id="problem" class="section">
+            <h2>1. The Problem</h2>
+
+            <p>Generating a photorealistic image now takes a sentence and a few seconds. By August 2023, an analysis by Everypixel estimated that more than <strong>15 billion images</strong> had already been created with text to image tools since 2022, roughly as many as photographers took in the first 150 years of photography. Later estimates put the total far higher. These images are used for art and design, but also for scams, fake news, fake evidence and impersonation.</p>
+
+            <p>The obvious response is an "AI detector". Almost every detector available today, academic or commercial, is itself a machine learning model: a neural network trained on large collections of real and AI generated images, which outputs a probability such as "97% AI". That approach has three problems:</p>
+            <ul>
+                <li><strong>It does not explain itself.</strong> A score from a black box cannot be checked, argued with or presented as evidence. Nobody can say <em>what</em> in the image made it look AI generated.</li>
+                <li><strong>It struggles to generalise.</strong> Detectors learn the quirks of the generators they were trained on. Independent benchmarks keep finding that accuracy drops sharply on newer generators and on images that were compressed or resized by social media.</li>
+                <li><strong>It is an arms race.</strong> Each new generator is trained to look more realistic, and the detector must be retrained to catch up.</li>
+            </ul>
+
+            <div class="info-box">
+                <p><strong>Our approach:</strong> instead of training a model to guess, look for <strong>facts</strong> about the image that can be verified and explained. Was it cryptographically signed by the generator? Does the file carry a generator's settings or an invisible watermark? Do the pixels contain the physical fingerprint of a camera sensor, or the regular grid an AI decoder leaves? Every conclusion comes with the evidence behind it, and the tool says honestly when it found nothing.</p>
+            </div>
+        </section>
+
+        <!-- 2. LITERATURE -->
+        <section id="literature" class="section">
+            <h2>2. Literature Review &amp; Related Work</h2>
+
+            <p>Work on telling synthetic images apart from real photographs falls into three families: learned detectors, classical (signal based) forensics, and provenance and watermarking. This project draws on the last two.</p>
+
+            <h3 id="lit-ml">2.1 Learned detectors</h3>
+            <p><strong>Wang et al. (CVPR 2020)</strong> showed that a standard image classifier trained on images from a single GAN (ProGAN) generalised surprisingly well to other GAN architectures, because CNN generators share systematic flaws. The title itself carried the warning: <em>"surprisingly easy to spot... for now"</em>.</p>
+            <p>Diffusion models changed that. <strong>Corvi et al. (ICASSP 2023)</strong> measured how well existing detectors handle diffusion generated images and found that detectors built for GANs struggle, especially after the compression and resizing typical of social networks. <strong>Ojha et al. (CVPR 2023)</strong> argued that real vs fake training produces classifiers tuned to the artifacts of one generator, and proposed using the frozen feature space of a large pretrained model (CLIP) with a simple classifier on top, which generalises better to unseen generators.</p>
+            <p>Generalisation remains the central weakness. A 2026 benchmark of open source detectors reported average detection accuracy of only 18 to 30% on images from recent generators such as Flux, Firefly v4 and Midjourney v7. The <strong>Deepfake-Eval-2024</strong> benchmark, built from media that actually circulated online in 2024, found that commercial detectors beat off the shelf open source models but still did not reach the accuracy of human forensic analysts.</p>
+
+            <h3 id="lit-classical">2.2 Classical forensics</h3>
+            <p>Classical image forensics looks for physical and mathematical traces that a process must leave, rather than patterns a model has learned.</p>
+            <ul>
+                <li><strong>Camera colour filter traces.</strong> A camera sensor records one colour per pixel through a colour filter array and interpolates the rest (demosaicing). <strong>Popescu &amp; Farid (2005)</strong> showed this interpolation leaves periodic correlations that can expose tampering. <strong>Gallagher &amp; Chen (2008)</strong> used the presence of demosaicing traces to separate real photographs from computer graphics. Synthetic images never pass through a sensor, so they should lack these traces.</li>
+                <li><strong>Spectral artifacts of upsampling.</strong> <strong>Durall et al. (CVPR 2020)</strong> and <strong>Frank et al. (ICML 2020)</strong> showed that the upsampling layers generators use to enlarge their output leave characteristic peaks in the frequency spectrum, consistent across architectures. Corvi and colleagues found similar regular patterns in the spectra of diffusion model images.</li>
+            </ul>
+            <p>Many recent papers feed such traces into neural networks. This project instead keeps them as transparent, rule based measurements with published thresholds.</p>
+
+            <h3 id="lit-provenance">2.3 Provenance and watermarking</h3>
+            <ul>
+                <li><strong>C2PA Content Credentials</strong> is an open standard (backed by Adobe, Microsoft, Google, OpenAI and others) for attaching a cryptographically signed record of how an image was made. OpenAI's image generator, for example, signs its outputs. Its weakness is that the record is metadata: many platforms strip it on upload, and anyone can remove it.</li>
+                <li><strong>Google SynthID</strong> embeds an invisible watermark in content made by Google's models. Google opened the <strong>SynthID Detector</strong> portal in 2025, but it only recognises Google's own watermark, so a negative result says nothing about images from other tools.</li>
+                <li><strong>Open watermarks.</strong> Stable Diffusion's official code adds a public invisible watermark (the <span class="inline-code">invisible-watermark</span> library's DWT method). Because the method is public, anyone can read it, but also add or remove it.</li>
+            </ul>
+
+            <h3 id="lit-commercial">2.4 Commercial products</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Product</th><th>Approach</th><th>What is missing</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Hive</strong></td><td>Deep learning classifiers trained on large sets of real and AI images. API for content moderation at scale.</td><td>Black box score. Little explanation of why an image was flagged.</td></tr>
+                        <tr><td><strong>Sensity</strong></td><td>Learned deepfake and AI image detection aimed at forensic investigation and identity verification.</td><td>Proprietary models. Accuracy claims are not independently reproduced.</td></tr>
+                        <tr><td><strong>Reality Defender</strong></td><td>Ensemble of detection models offered as an API that plugs into existing workflows.</td><td>Probability output. Must be retrained as new generators appear.</td></tr>
+                        <tr><td><strong>AI or Not</strong></td><td>Free single image checks on the web, paid API for bulk use.</td><td>Single verdict with a confidence. No evidence a user can verify.</td></tr>
+                        <tr><td><strong>SynthID Detector</strong> (Google)</td><td>Detects Google's own invisible watermark and highlights where it is.</td><td>Only covers content from Google's tools.</td></tr>
+                        <tr><td><strong>Content Credentials verify</strong> (C2PA)</td><td>Reads and validates signed provenance records.</td><td>Says nothing once the credentials have been stripped.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 id="lit-gap">2.5 The gap this project addresses</h3>
+            <p>Learned detectors give scores without reasons and fade on new generators. Provenance tools give strong reasons, but only when a label survives, and each covers only part of the landscape. There is room for a tool that <strong>combines every kind of verifiable evidence in one place</strong> (signed provenance, unsigned labels, open watermarks and physical pixel traces), <strong>explains each finding</strong>, ranks evidence by how trustworthy it is, and <strong>never overclaims</strong>: "no evidence found" is never presented as "real".</p>
+        </section>
+
+        <!-- 3. PROJECT -->
+        <section id="project" class="section">
+            <h2>3. The Project</h2>
+
+            <p>If you have tried AI detectors before, you will know how they work: you upload an image and get back a number, something along the lines of "93% AI", but never a reason or any sign of how they decided it was AI. On top of that, most detectors are built with machine learning, which means they learn from images made by past generators. Research keeps finding that they struggle to keep up with newer ones: detectors built for older GAN generators faltered on diffusion images (Corvi et al., 2023), and a 2026 benchmark measured open source detectors at an average accuracy of only 18 to 30% on images from recent generators such as Flux, Firefly v4 and Midjourney v7 (see <a href="#lit-ml">2.1</a>).</p>
+            <p>That led me to want a tool that detects AI from facts an image gives away, the kind a forensic examiner could point to. Sometimes the file simply says so, because the generator signed it or left its settings inside. And when those labels have been removed, the pixels can still give it away, because a real photo has passed through a camera sensor and an AI image never has.</p>
+            <p>The idea of the toolchain goes like this: you give it an image, and it answers one question: <strong>is there evidence this image was made by AI?</strong> The answer comes first, and every piece of evidence behind it is listed underneath, so you can check the reasoning yourself.</p>
+            <p>I held myself to three rules along the way:</p>
+            <ul>
+                <li><strong>No machine learning.</strong> Every check is a classical forensic measurement with a threshold. All the thresholds live in one readable configuration file, and every report records a hash of that file, so any result can be traced back to the exact settings that produced it.</li>
+                <li><strong>Write the checks myself.</strong> Every check is my own code, so I know exactly what it measures and why. The one exception is checking digital signatures (C2PA). That is cryptography, where a small mistake in home made code could make a fake signature look genuine, so the tool uses the official C2PA library for that one step. Other forensic tools, such as ExifTool, were only used while testing, to double check that my own code gave the right answers. They are not part of the tool.</li>
+                <li><strong>Never overclaim.</strong> "No evidence" is never presented as "real". Weak hints are never added up into a stronger claim. When a check cannot run, or cannot read part of an image, the report says so.</li>
+            </ul>
+
+            <h3 id="scope">3.1 Scope</h3>
+            <p>For now the tool focuses on <strong>original files</strong>: camera originals, images downloaded straight from a generator (for example ChatGPT's own download button), and files sent as documents rather than as photos. Copies shared through WhatsApp, Instagram, Telegram and similar apps, and screenshots, are left for later, because those apps strip the labels and wash out the pixel traces. The tool still runs on them and never calls them signed or claimed AI by mistake, but it is not tuned for them.</p>
+
+            <h3 id="phones">3.2 Background: what a phone does to a photo</h3>
+            <p>One of the big problems I encountered was how a phone camera handles photos. The pixel checks in this project rest on one assumption: a real photo carries the untouched traces of a camera sensor. That holds for a dedicated camera. It does not hold for a phone, and most photos today are taken on phones.</p>
+            <p>A phone sensor is tiny, so on its own it produces a noisy, soft picture. To make up for it, the phone runs a whole processing chain before anything is saved:</p>
+            <ul>
+                <li><strong>It merges several frames.</strong> One tap of the shutter captures a burst of frames, which are aligned and blended to reduce noise and extend the brightness range (HDR).</li>
+                <li><strong>It removes noise and sharpens.</strong> Strong noise reduction smooths away fine grain, then sharpening adds crisp edges back.</li>
+                <li><strong>It corrects the lens.</strong> Small phone lenses bend straight lines, so the picture is slightly warped back into shape, which moves every pixel by a fraction of a pixel.</li>
+                <li><strong>It rescales.</strong> High resolution modes (such as 200 megapixels) build the full picture from a coarser readout, so the image is effectively enlarged.</li>
+                <li><strong>It compresses.</strong> The result is saved as a JPEG or HEIC with the phone's own compression tables.</li>
+            </ul>
+            <p>Each step overwrites some of the fine detail my pixel checks look for. Noise reduction and the lens correction smear the camera's colour filter checkerboard, so the photo looks as if it never came from a sensor, which is exactly what an AI image looks like. Sharpening and rescaling leave a faint repeating ripple, which the grid check reads as an AI decoder's fingerprint. Every phone maker tunes this chain differently, so one phone may pass cleanly while another fails on every photo. In my tests, <strong>61% of real phone photos</strong> were wrongly flagged (<a href="#res-phones">4.6</a>), and no change to the pixel rules fixed it without losing just as many AI catches.</p>
+            <p>That led to a change of approach. Instead of trying to see past the phone's processing, two new checks ask questions the processing cannot hide:</p>
+            <div class="cards">
+                <div class="card">
+                    <h4><i class="fa fa-file-image-o"></i>Check the file, not the pixels</h4>
+                    <p>A file straight from a phone is full of details that must agree with each other: the picture size written in its labels, a small preview image stored inside it, the capture settings. Copying labels onto an AI image rarely keeps all of them consistent. If they all agree, the pixel hints are shown but not counted. This became the <strong>camera file check</strong> (<a href="#labels">3.5</a>).</p>
+                </div>
+                <div class="card">
+                    <h4><i class="fa fa-id-card-o"></i>Look for the sensor's own flaws</h4>
+                    <p>Every sensor has tiny manufacturing flaws that multiply the light hitting each pixel by a slightly different amount. Because the flaws are fixed and multiply the whole picture, they survive merging, denoising and compression, and they are unique to one sensor. Averaging a phone's photos reveals them. This became the optional <strong>sensor fingerprint</strong> (<a href="#pixels">3.6</a>).</p>
+                </div>
+            </div>
+            <p>There is a catch with the sensor fingerprint: <strong>phone software updates change it.</strong> Two of my own photos, taken with the same phone, the same lens and the same settings, did not match my phone's fingerprint at all. The only difference was that they were taken before a Samsung software update.</p>
+            <p>The sensor and its flaws did not change. What changed is the processing between the sensor and the file. If an update adjusts the lens correction, the crop or the scaling even slightly, every pixel's flaw lands in a new place and the pattern no longer lines up. So a fingerprint belongs to one phone, one lens and one software version. After a major update it has to be rebuilt, and a non match never proves a photo is fake. The camera labels record the software version, so the tool says when a photo was taken on different software than its fingerprint.</p>
+
+            <h3 id="initial">3.3 Initial ideas that did not make it</h3>
+            <p>Before settling on the checks in the pipeline, I tried several other ideas, some of them while looking for a way around the phone problem. Not every idea survived testing. These were measured and then dropped, and they are worth listing because a negative result is still a result. The pixel hints mentioned here are explained in <a href="#pixels">3.6</a>.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Idea</th><th>What happened</th><th>Decision</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Combine both pixel hints into a stronger answer</strong></td><td>Real photos almost never fire both hints, unless enlarged: a real photo enlarged 2&times; loses its camera pattern <em>and</em> gains a grid, firing both 70% of the time. The tool cannot tell an enlarged photo from an AI image this way.</td><td>Kept "hints only"</td></tr>
+                        <tr><td><strong>Grain level and evenness</strong></td><td>Phones and AI images leave different grain. Only 2 to 5% of phone photos were wrongly flagged, but it caught only about 1 in 4 AI images (93% of DALL&middot;E 3, very few current ones).</td><td>Not built</td></tr>
+                        <tr><td><strong>Does the picture fit its camera settings?</strong></td><td>A high ISO photo should be grainy and a sunny one should have fast settings. On phones, grain does not follow ISO (correlation 0.01) and brightness does not follow exposure (&minus;0.13): the processing chain cleans and brightens everything.</td><td>Not built</td></tr>
+                        <tr><td><strong>Compare areas within one photo</strong></td><td>A phone processes the whole photo the same way, so a pasted AI piece should stand out from the rest. It found 30% of pasted pieces in phone photos at 4% false alarms, but cannot tell an AI fill from an ordinary edit.</td><td>Parked with edit detection</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 id="pipeline">3.4 Pipeline</h3>
+            <p>Every image goes through the same five steps, in the same order. Nothing is skipped even if an earlier step found AI.</p>
+            <div class="flow">
+                <div class="flow-step">
+                    <div class="flow-num"><span>1</span></div>
+                    <div class="flow-card"><h4>Load once</h4><p>Read the raw bytes, fingerprint the file (SHA-256) and decode the pixels once for every check. A tampered or truncated file does not crash the tool: it tries a strict decode, then a lenient one with a warning, and if the pixels still cannot be read, the label checks run on the raw bytes anyway.</p></div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-num"><span>2</span></div>
+                    <div class="flow-card"><h4>Reliability gate</h4><p>Decide whether pixel statistics can be trusted. The image fails the gate if its short side is under 256 px, if it was heavily recompressed (JPEG quality below 70, estimated by running the JPEG quantization table scaling backwards), or if it looks like a screenshot. A failed gate skips the pixel checks and the report says why. It never judges the image itself.</p></div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-num"><span>3</span></div>
+                    <div class="flow-card"><h4>Layer 1: file labels</h4><p>C2PA Content Credentials, generator settings, the official XMP AI tag, Stable Diffusion's open invisible watermark, and the camera file check.</p></div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-num"><span>4</span></div>
+                    <div class="flow-card"><h4>Layer 2: pixel checks</h4><p>If the gate passes: the camera colour filter pattern, the upsampling grid AI decoders leave, and a map of where in a photo the camera pattern is missing. Optional, and run whatever the gate says: comparing the photo with the sensor fingerprint of the user's own camera.</p></div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-num"><span>5</span></div>
+                    <div class="flow-card"><h4>AI answer &amp; report</h4><p>The strongest piece of evidence sets one headline answer. If the camera file check or the sensor fingerprint shows the file came from a real camera, the pixel hints are still shown but marked "not counted". Output as readable text or JSON.</p></div>
+                </div>
+            </div>
+
+            <h3 id="labels">3.5 Layer 1: file labels</h3>
+            <p>Labels are the facts a file states about itself. They are the strongest evidence when present, and worthless once stripped, so they are always read first.</p>
+
+            <h4>C2PA Content Credentials</h4>
+            <p>C2PA is an open standard for a cryptographically signed record embedded in the file: who made it, with what tool, and which edits were applied. OpenAI, Microsoft, Google, Adobe and newer Samsung phones write it. The tool verifies it offline with the official <span class="inline-code">c2pa-python</span> library, never contacting the network, and then decides what the verified result means.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Validation result</th><th>What it proves</th><th>Tier if it says AI</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Trusted</strong></td><td>Signature and hashes are correct, and the signer chains to the official C2PA Trust List (34 root and issuing certificates, including Adobe, DigiCert, Google and Samsung).</td><td><span class="tier tier-signed">Signed</span></td></tr>
+                        <tr><td><strong>Valid</strong></td><td>Signature and hashes are correct, but the signer is unknown. Anyone can make a certificate, so this only proves that <em>someone</em> signed it.</td><td><span class="tier tier-claimed">Claimed</span></td></tr>
+                        <tr><td><strong>Expired</strong></td><td>Signed by a known party, but the certificate has since expired.</td><td><span class="tier tier-claimed">Claimed</span></td></tr>
+                        <tr><td><strong>Tampered</strong></td><td>The pixels no longer match the signed hash: the image changed after signing.</td><td>Never signed</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p><strong>Following the chain.</strong> A file can carry several linked records. Many ChatGPT images carry two: the first, signed by OpenAI, says "created by GPT-4o, AI generated", and the active one only says "opened image.png" and points back to the first. Reading only the active record missed the AI statement. The tool now follows these parent links back through up to 10 records, ignoring loops, and also treats a pasted piece declared as AI as an AI edit. On the OpenFake test set this raised the OpenAI images caught by their label from 25 to <strong>244 of 246</strong>.</p>
+
+            <h4>Generator settings, XMP tag and open watermark</h4>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Check</th><th>What it reads</th><th>Tier</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Generator settings</strong></td><td>Prompts, seeds and model names that Stable Diffusion apps write into PNG text chunks or the EXIF comment (Automatic1111 and Forge, ComfyUI, InvokeAI, NovelAI, Fooocus). It also spots inpainting (a mask blur setting is only written when a mask was used) and image to image runs.</td><td><span class="tier tier-claimed">Claimed</span></td></tr>
+                        <tr><td><strong>XMP AI tag</strong></td><td>The IPTC "digital source type" field that marks an image as AI generated or AI edited.</td><td><span class="tier tier-claimed">Claimed</span></td></tr>
+                        <tr><td><strong>Open invisible watermark</strong></td><td>Stable Diffusion's official code hides a fixed message in every image. My own decoder averages each 2&times;2 pixel square of a colour difference channel, reads one bit from each 4&times;4 block by where its largest value sits between two steps of 36, and takes a majority vote per bit. It agrees with the reference decoder on 98% of bits, and none of 9,212 unmarked test images came close to a match.</td><td><span class="tier tier-claimed">Claimed</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>All three are plain, unsigned data that anyone can add or delete, so they are claims, not proof. When present, though, they usually name the exact tool and model.</p>
+
+            <h4>Camera file check</h4>
+            <p>This is the first of the two phone checks from <a href="#phones">3.2</a>. It asks whether a file that claims to come from a camera really looks like a file straight from that camera. Every part of the file must agree with every other part:</p>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Check</th><th>Passes when</th><th>Fails when</th></tr></thead>
+                    <tbody>
+                        <tr><td>Format</td><td>JPEG, HEIC or TIFF</td><td>PNG or WebP: an app converted it</td></tr>
+                        <tr><td>Size</td><td>The picture size written in the labels equals the real size</td><td>They differ: labels were copied onto another image</td></tr>
+                        <tr><td>AI size</td><td>Not a size generators produce</td><td>A generator size such as 1024&times;1536 or 832&times;1248</td></tr>
+                        <tr><td>Preview</td><td>The small preview image the camera stores inside the file shows the same picture (correlation of at least 0.7, trying rotated and cropped fits)</td><td>It shows a different picture</td></tr>
+                        <tr><td>Capture</td><td>Date taken, shutter speed and ISO are recorded</td><td>Missing only makes it "unverified"</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Real previews match at 0.85 to 1.00, while previews copied with the labels from another photo match at most 0.47. Two phones needed care: a Huawei stores its preview rotated, and a Lenovo stores a 5:4 preview cut from the middle of its 16:9 photo. If every check agrees, the file is <strong>consistent</strong> and the pixel hints are shown but not counted. If anything disagrees, the labels may be fake and the pixel hints count as normal.</p>
+
+            <h3 id="pixels">3.6 Layer 2: pixel checks</h3>
+            <p>Pixel checks look at physical traces, so they still work when every label has been stripped. They are weaker evidence than labels, and on their own they can only ever give "hints only".</p>
+
+            <div class="cards">
+                <div class="card">
+                    <h4><i class="fa fa-camera"></i>Camera colour filter pattern</h4>
+                    <p>A camera sensor measures green on only half its pixels, in a checkerboard, and fills in the other half by averaging neighbours. So in a camera image, each pixel's distance from its 4 neighbours' average is larger on the measured half. The tool measures this in 64&times;64 tiles and scores <strong>strength</strong> (how big the difference is), <strong>agreement</strong> (how many tiles point the same way) and <strong>purity</strong> (whether the pattern behaves like a real colour filter rather than an AI upsampler's own 2 pixel ripple).</p>
+                </div>
+                <div class="card">
+                    <h4><i class="fa fa-th"></i>Upsampling grid</h4>
+                    <p>Most generators make a small image and enlarge it in steps of 2, leaving a faint ripple that repeats every 4 or 8 pixels. The tool takes the image's fine detail, averages the frequency spectrum of up to 256 tiles, and scores only the 9 frequencies where both directions repeat at 1/8, 1/4 or 3/8 cycles per pixel. Camera filters and JPEG blocks make peaks elsewhere, so real photos are flat there. A score of 0.15 or more (about twice the highest real photo while tuning) gives a hint.</p>
+                </div>
+                <div class="card">
+                    <h4><i class="fa fa-map-o"></i>AI location map</h4>
+                    <p>In a photo that carries the camera pattern, the tool reads every 32&times;32 square and marks where the pattern is missing, for example a pasted AI object. Two readings (mean and median) must agree, neighbours vote, and tiny groups are dropped. Flat, very bright or strongly coloured squares cannot be read, so the report always says how much of the image was actually checked, and the rest counts as "cannot tell", not as real.</p>
+                </div>
+                <div class="card">
+                    <h4><i class="fa fa-id-card-o"></i>Sensor fingerprint (optional)</h4>
+                    <p>The second phone check from <a href="#phones">3.2</a>. The user builds a fingerprint once from their own photos, and the tool then measures how strongly any new photo correlates with it. It answers a narrower question than the other checks: was this photo taken by <em>this</em> phone?</p>
+                </div>
+            </div>
+
+            <h4>How the sensor fingerprint works</h4>
+            <p>This follows the classic method of Chen, Fridrich, Goljan and Luk&aacute;&scaron; (2008), written without forensic libraries:</p>
+            <ol>
+                <li><strong>Noise residual.</strong> Each photo minus a denoised copy of itself. The denoiser is an adaptive filter that smooths each pixel according to the smallest local variance over 3, 5, 7 and 9 pixel windows. Rows and columns are then made zero mean to remove readout stripes.</li>
+                <li><strong>Fingerprint.</strong> The residuals of the reference photos are averaged, weighted by brightness, leaving out clipped pixels. A final step in the frequency domain flattens sharp periodic peaks, which every phone of the same model shares and which are not unique to one sensor.</li>
+                <li><strong>Comparison.</strong> The peak to correlation energy (PCE) between a photo's residual and the fingerprint. 60 or more is the usual "same camera" line in the literature.</li>
+            </ol>
+            <p>A match sets the pixel hints aside, since a fully AI generated image cannot carry a real sensor's fingerprint. A photo whose labels claim exactly the user's camera, lens and software but lacks the fingerprint is called out, and its pixel hints count again. A fingerprint file also records the phone's software version, so a non match on a photo from older software comes with that likely reason.</p>
+
+            <h3 id="answers">3.7 How the tool answers</h3>
+            <p>The headline is set by the <strong>strongest</strong> evidence found. Five weak hints still only make "hints only".</p>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Tier</th><th>When</th></tr></thead>
+                    <tbody>
+                        <tr><td><span class="tier tier-signed">Signed</span></td><td>C2PA credentials from a signer on the official trust list say AI was used, and the image has not changed since.</td></tr>
+                        <tr><td><span class="tier tier-claimed">Claimed</span></td><td>Unsigned labels, generator settings, an open watermark, or C2PA from an unknown or expired signer say AI was used. Plain labels can be faked, so this is a claim, not proof.</td></tr>
+                        <tr><td><span class="tier tier-hint">Hints only</span></td><td>Only pixel traces point to AI. Never enough for an AI verdict on its own.</td></tr>
+                        <tr><td><span class="tier tier-none">No evidence</span></td><td>Nothing found. This does <strong>not</strong> mean the image is human made.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Each answer also says whether the whole image was generated or a real image was AI edited, names the tools found, and adds notes that keep it honest, for example that labels are often stripped by apps, or <strong>conflicting evidence</strong> when a label says AI but the pixels carry a camera pattern (the image may mix camera and AI content).</p>
+            <p>An example report for one of my own phone photos, checked against my phone's fingerprint:</p>
+            <pre class="report">cat.jpg  JPEG 4000x3000 q96  gate: reliable
+  AI: NO EVIDENCE  No AI evidence found. This does not mean human made.
+      camera labels: Camera labels (samsung Galaxy S23 Ultra) agree with the
+        rest of the file. It looks like a file straight from that camera.
+      sensor fingerprint: The photo carries the sensor fingerprint of the
+        samsung Galaxy S23 Ultra (score 710, a match is 60 or more).
+      pixels: Camera colour filter pattern found (strength 0.14,
+        agreement 1.00, purity 0.99).
+      pixels: No regular 4 and 8 pixel grid found (score 0.05).</pre>
+        </section>
+
+        <!-- 4. RESULTS -->
+        <section id="results" class="section">
+            <h2>4. Results</h2>
+
+            <h3 id="res-data">4.1 Test data</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Dataset</th><th>Truth</th><th>What it is</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Synthbuster</strong></td><td>AI</td><td>9,000 images from 9 older generators (DALL&middot;E 2 and 3, Firefly, Midjourney v5, Stable Diffusion 1.3, 1.4, 2 and XL, Glide), never compressed or resized.</td></tr>
+                        <tr><td><strong>OpenFake</strong> (test file)</td><td>AI</td><td>About 3,500 images from 20 current generators, including GPT Image 1.5 and 2, Midjourney 7, Flux.2, Nano Banana Pro, Sora 2, Veo 3, Seedream and Recraft.</td></tr>
+                        <tr><td><strong>Own generations</strong></td><td>AI</td><td>5 ChatGPT, 8 Copilot and 8 Grok images downloaded straight from each service in December 2026.</td></tr>
+                        <tr><td><strong>Disguised AI</strong></td><td>AI</td><td>126 AI images given real phone camera labels, built to attack the camera file check.</td></tr>
+                        <tr><td><strong>RAISE</strong></td><td>Real</td><td>Unprocessed Nikon camera photos.</td></tr>
+                        <tr><td><strong>VISION</strong></td><td>Real</td><td>175 original photos from 35 different phones (5 per phone).</td></tr>
+                        <tr><td><strong>Own phone</strong></td><td>Real</td><td>Galaxy S23 Ultra photos, including 200 megapixel and zoom lens shots.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Thresholds were set on a small tuning part of Synthbuster and RAISE (590 images). Every result below is on images the rules never saw. The full run covers <strong>15,973 images</strong> with no errors, at a median of about 0.3 seconds per image.</p>
+
+            <h3 id="res-examples">4.2 Examples</h3>
+            <p>A few images from the test sets, each with the answer the tool gave and why. The first three come from the same prompt given to ChatGPT, Copilot and Grok.</p>
+            <div class="gallery">
+<figure class="shot"><img src="assets/ai-detector/chatgpt-dog.jpg" alt="ChatGPT example image" loading="lazy"><figcaption><span class="tier tier-signed">Signed</span> <strong>ChatGPT</strong><span class="src">Own generation</span><span class="why">Signed by OpenAI (C2PA, trusted). Pixels: AI grid.</span></figcaption></figure>
+<figure class="shot"><img src="assets/ai-detector/copilot-dog.jpg" alt="Microsoft Copilot example image" loading="lazy"><figcaption><span class="tier tier-claimed">Claimed</span> <strong>Microsoft Copilot</strong><span class="src">Own generation, same prompt</span><span class="why">C2PA names Azure OpenAI ImageGen. Pixels: AI grid.</span></figcaption></figure>
+<figure class="shot"><img src="assets/ai-detector/grok-dog.jpg" alt="Grok example image" loading="lazy"><figcaption><span class="tier tier-claimed">Claimed</span> <strong>Grok</strong><span class="src">Own generation, same prompt</span><span class="why">C2PA names Grok Imagine. Pixels: camera pattern missing.</span></figcaption></figure>
+<figure class="shot"><img src="assets/ai-detector/gpt15-panther.jpg" alt="GPT Image 1.5 example image" loading="lazy"><figcaption><span class="tier tier-claimed">Claimed</span> <strong>GPT Image 1.5</strong><span class="src">OpenFake</span><span class="why">AI statement found in the parent C2PA record. Pixels: AI grid.</span></figcaption></figure>
+<figure class="shot"><img src="assets/ai-detector/mj7-laptop.jpg" alt="Midjourney 7 example image" loading="lazy"><figcaption><span class="tier tier-claimed">Claimed</span> <strong>Midjourney 7</strong><span class="src">OpenFake</span><span class="why">XMP AI tag. Pixels: AI grid.</span></figcaption></figure>
+<figure class="shot"><img src="assets/ai-detector/flux2-victorian.jpg" alt="Flux.2 example image" loading="lazy"><figcaption><span class="tier tier-hint">Hints only</span> <strong>Flux.2</strong><span class="src">OpenFake</span><span class="why">No label. Pixels: camera pattern missing.</span></figcaption></figure>
+<figure class="shot"><img src="assets/ai-detector/veo3-bear.jpg" alt="Veo 3 example image" loading="lazy"><figcaption><span class="tier tier-hint">Hints only</span> <strong>Veo 3</strong><span class="src">OpenFake</span><span class="why">No label. Pixels: camera pattern missing and AI grid.</span></figcaption></figure>
+<figure class="shot"><img src="assets/ai-detector/nanobanana-cowboy.jpg" alt="Nano Banana Pro example image" loading="lazy"><figcaption><span class="tier tier-hint">Hints only</span> <strong>Nano Banana Pro</strong><span class="src">OpenFake</span><span class="why">No label. Pixels: camera pattern missing.</span></figcaption></figure>
+<figure class="shot"><img src="assets/ai-detector/vision-street.jpg" alt="Real: Wiko Ridge 4G example image" loading="lazy"><figcaption><span class="tier tier-none">No evidence</span> <strong>Real: Wiko Ridge 4G</strong><span class="src">VISION</span><span class="why">Camera labels consistent. A pixel hint (camera pattern missing) was set aside.</span></figcaption></figure>
+<figure class="shot"><img src="assets/ai-detector/vision-sunset.jpg" alt="Real: iPhone 6 example image" loading="lazy"><figcaption><span class="tier tier-none">No evidence</span> <strong>Real: iPhone 6</strong><span class="src">VISION</span><span class="why">Camera labels consistent. A pixel hint (camera pattern missing) was set aside.</span></figcaption></figure>
+<figure class="shot"><img src="assets/ai-detector/vision-room.jpg" alt="Real: Samsung Galaxy S4 Mini example image" loading="lazy"><figcaption><span class="tier tier-none">No evidence</span> <strong>Real: Samsung Galaxy S4 Mini</strong><span class="src">VISION</span><span class="why">Camera labels consistent. No pixel hints.</span></figcaption></figure>
+<figure class="shot"><img src="assets/ai-detector/s23-food.jpg" alt="Real: Galaxy S23 Ultra example image" loading="lazy"><figcaption><span class="tier tier-none">No evidence</span> <strong>Real: Galaxy S23 Ultra</strong><span class="src">Own photo</span><span class="why">Camera labels consistent, sensor fingerprint match (2,460).</span></figcaption></figure>
+</div>
+            <p class="credit">Example images: own generations and photo, OpenFake (ComplexDataLab, CC BY NC 4.0) and VISION (Shullani et al., CC BY SA 4.0), shown resized and cropped.</p>
+
+            <h3 id="res-headline">4.3 Headline</h3>
+            <div class="stats">
+                <div class="stat"><b>98.2%</b><span>of 12,083 AI images got an AI answer</span></div>
+                <div class="stat"><b>0</b><span>real images ever called signed or claimed AI</span></div>
+                <div class="stat"><b>0 of 185</b><span>real phone photos with a false hint (was 113)</span></div>
+                <div class="stat"><b>1 of 140</b><span>real camera photos with a false hint</span></div>
+            </div>
+            <figure class="chart">
+                <figcaption>How the 12,083 AI images were answered</figcaption>
+                <svg viewBox="0 0 680 70" width="100%" role="img" aria-labelledby="tt" font-family="-apple-system,Segoe UI,Roboto,sans-serif">
+<title id="tt">How the 12,083 AI images were answered</title>
+<g><title>Signed or claimed (a label): 2,195 (18.2%)</title><rect x="0" y="8" width="121.5289249358603" height="26" rx="3" fill="#16a34a"/></g>
+<g><title>Hints only (pixels): 9,671 (80.0%)</title><rect x="123.5289249358603" y="8" width="542.2588761069271" height="26" rx="3" fill="#2563eb"/></g>
+<g><title>No evidence: 217 (1.8%)</title><rect x="667.7878010427875" y="8" width="10.212198957212612" height="26" rx="3" fill="#cbd5e1"/></g>
+<rect x="0" y="48" width="10" height="10" rx="2" fill="#16a34a"/><text x="15" y="57" font-size="12" fill="#1e293b">Signed or claimed (a label) <tspan fill="#64748b">18.2%</tspan></text>
+<rect x="301" y="48" width="10" height="10" rx="2" fill="#2563eb"/><text x="316" y="57" font-size="12" fill="#1e293b">Hints only (pixels) <tspan fill="#64748b">80.0%</tspan></text>
+<rect x="538" y="48" width="10" height="10" rx="2" fill="#cbd5e1"/><text x="553" y="57" font-size="12" fill="#1e293b">No evidence <tspan fill="#64748b">1.8%</tspan></text>
+</svg>
+            </figure>
+            <p>Most AI images are caught by the pixel checks rather than by a label, because most generators do not label their output, or the dataset stripped it. The serious mistake, calling a real image signed or claimed AI, never happened on any of the 3,890 real images tested. On real original photos, the only false answer was a single weak hint on one camera photo.</p>
+
+            <h3 id="res-labels">4.4 AI images that carry a label</h3>
+            <blockquote class="question">When an AI image still has its "made by AI" label, does the tool find it?</blockquote>
+            <p>This test aims to check that layer 1 reads every kind of label correctly, and that it only gives the top answer when it can verify who signed the image.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Source</th><th>Caught by label</th><th>How</th></tr></thead>
+                    <tbody>
+                        <tr><td>ChatGPT downloads</td><td><strong>5 of 5</strong></td><td><span class="tier tier-signed">Signed</span> by OpenAI, verified against the trust list</td></tr>
+                        <tr><td>Microsoft Copilot</td><td><strong>8 of 8</strong></td><td><span class="tier tier-claimed">Claimed</span>: C2PA names Azure OpenAI ImageGen and Microsoft Designer, signer not on the trust list</td></tr>
+                        <tr><td>Grok</td><td><strong>8 of 8</strong></td><td><span class="tier tier-claimed">Claimed</span>: C2PA names Grok Imagine</td></tr>
+                        <tr><td>Adobe Firefly (Synthbuster)</td><td><strong>943 of 943</strong></td><td><span class="tier tier-claimed">Claimed</span>: valid Adobe C2PA from 2023, but that certificate is not on today's trust list</td></tr>
+                        <tr><td>Midjourney 7 (OpenFake)</td><td><strong>254 of 254</strong></td><td><span class="tier tier-claimed">Claimed</span>: XMP AI tag</td></tr>
+                        <tr><td>OpenAI images with C2PA (OpenFake)</td><td><strong>244 of 246</strong></td><td><span class="tier tier-claimed">Claimed</span>: AI statement found in the parent record, certificate expired</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Every labelled image was caught. Only ChatGPT reaches "signed", because its signature checks out against the official trust list. The others are "claimed": their signature has either expired or comes from a company that is not on the list yet. Refusing to call those "signed" is deliberate, because the tool only grants the top answer when it can verify who signed.</p>
+            <p class="takeaway"><strong>In short:</strong> labels are a sure catch, but only while they are still there.</p>
+
+            <h3 id="res-pixels">4.5 AI images with no label (pixel checks alone)</h3>
+            <blockquote class="question">If someone strips the label, can the pixels alone still give an AI image away?</blockquote>
+            <p>This test aims to measure the pixel layer on its own. Every AI image was scored a second time as if all its labels had been removed, so only the pixel checks could decide. Each bar is the share of that generator's images that still got flagged.</p>
+            <figure class="chart">
+                <figcaption>Share of AI images flagged by the pixel checks alone, per generator</figcaption>
+                <svg viewBox="0 0 680 498" width="100%" role="img" aria-labelledby="pxt" font-family="-apple-system,Segoe UI,Roboto,sans-serif">
+<title id="pxt">Share of AI images flagged by the pixel checks alone, per generator</title>
+<line x1="150.0" y1="22" x2="150.0" y2="490" stroke="#e2e8f0" stroke-width="1"/>
+<text x="150.0" y="16" font-size="11" fill="#64748b" text-anchor="middle">0%</text>
+<line x1="267.5" y1="22" x2="267.5" y2="490" stroke="#e2e8f0" stroke-width="1"/>
+<text x="267.5" y="16" font-size="11" fill="#64748b" text-anchor="middle">25%</text>
+<line x1="385.0" y1="22" x2="385.0" y2="490" stroke="#e2e8f0" stroke-width="1"/>
+<text x="385.0" y="16" font-size="11" fill="#64748b" text-anchor="middle">50%</text>
+<line x1="502.5" y1="22" x2="502.5" y2="490" stroke="#e2e8f0" stroke-width="1"/>
+<text x="502.5" y="16" font-size="11" fill="#64748b" text-anchor="middle">75%</text>
+<line x1="620.0" y1="22" x2="620.0" y2="490" stroke="#e2e8f0" stroke-width="1"/>
+<text x="620.0" y="16" font-size="11" fill="#64748b" text-anchor="middle">100%</text>
+<g><title>Stable Diffusion 1.3: 100% flagged by pixels alone</title><rect x="0" y="28" width="680" height="20" fill="transparent"/><text x="142" y="42.0" font-size="12" fill="#1e293b" text-anchor="end">Stable Diffusion 1.3</text><path d="M150,32.0 H616.0 Q620.0,32.0 620.0,36.0 V40.0 Q620.0,44.0 616.0,44.0 H150 Z" fill="#2563eb"/><text x="626.0" y="42.0" font-size="11" fill="#64748b">100%</text></g>
+<g><title>Stable Diffusion 1.4: 100% flagged by pixels alone</title><rect x="0" y="48" width="680" height="20" fill="transparent"/><text x="142" y="62.0" font-size="12" fill="#1e293b" text-anchor="end">Stable Diffusion 1.4</text><path d="M150,52.0 H616.0 Q620.0,52.0 620.0,56.0 V60.0 Q620.0,64.0 616.0,64.0 H150 Z" fill="#2563eb"/><text x="626.0" y="62.0" font-size="11" fill="#64748b">100%</text></g>
+<g><title>DALL·E 2: 100% flagged by pixels alone</title><rect x="0" y="68" width="680" height="20" fill="transparent"/><text x="142" y="82.0" font-size="12" fill="#1e293b" text-anchor="end">DALL·E 2</text><path d="M150,72.0 H616.0 Q620.0,72.0 620.0,76.0 V80.0 Q620.0,84.0 616.0,84.0 H150 Z" fill="#2563eb"/><text x="626.0" y="82.0" font-size="11" fill="#64748b">100%</text></g>
+<g><title>Flux.2: 100% flagged by pixels alone</title><rect x="0" y="88" width="680" height="20" fill="transparent"/><text x="142" y="102.0" font-size="12" fill="#1e293b" text-anchor="end">Flux.2</text><path d="M150,92.0 H616.0 Q620.0,92.0 620.0,96.0 V100.0 Q620.0,104.0 616.0,104.0 H150 Z" fill="#2563eb"/><text x="626.0" y="102.0" font-size="11" fill="#64748b">100%</text></g>
+<g><title>Recraft v3: 100% flagged by pixels alone</title><rect x="0" y="108" width="680" height="20" fill="transparent"/><text x="142" y="122.0" font-size="12" fill="#1e293b" text-anchor="end">Recraft v3</text><path d="M150,112.0 H616.0 Q620.0,112.0 620.0,116.0 V120.0 Q620.0,124.0 616.0,124.0 H150 Z" fill="#2563eb"/><text x="626.0" y="122.0" font-size="11" fill="#64748b">100%</text></g>
+<g><title>Ernie Image: 100% flagged by pixels alone</title><rect x="0" y="128" width="680" height="20" fill="transparent"/><text x="142" y="142.0" font-size="12" fill="#1e293b" text-anchor="end">Ernie Image</text><path d="M150,132.0 H616.0 Q620.0,132.0 620.0,136.0 V140.0 Q620.0,144.0 616.0,144.0 H150 Z" fill="#2563eb"/><text x="626.0" y="142.0" font-size="11" fill="#64748b">100%</text></g>
+<g><title>Seedream 5: 100% flagged by pixels alone</title><rect x="0" y="148" width="680" height="20" fill="transparent"/><text x="142" y="162.0" font-size="12" fill="#1e293b" text-anchor="end">Seedream 5</text><path d="M150,152.0 H616.0 Q620.0,152.0 620.0,156.0 V160.0 Q620.0,164.0 616.0,164.0 H150 Z" fill="#2563eb"/><text x="626.0" y="162.0" font-size="11" fill="#64748b">100%</text></g>
+<g><title>Ideogram 2: 100% flagged by pixels alone</title><rect x="0" y="168" width="680" height="20" fill="transparent"/><text x="142" y="182.0" font-size="12" fill="#1e293b" text-anchor="end">Ideogram 2</text><path d="M150,172.0 H616.0 Q620.0,172.0 620.0,176.0 V180.0 Q620.0,184.0 616.0,184.0 H150 Z" fill="#2563eb"/><text x="626.0" y="182.0" font-size="11" fill="#64748b">100%</text></g>
+<g><title>Stable Diffusion 2: 99.9% flagged by pixels alone</title><rect x="0" y="188" width="680" height="20" fill="transparent"/><text x="142" y="202.0" font-size="12" fill="#1e293b" text-anchor="end">Stable Diffusion 2</text><path d="M150,192.0 H615.53 Q619.53,192.0 619.53,196.0 V200.0 Q619.53,204.0 615.53,204.0 H150 Z" fill="#2563eb"/><text x="625.53" y="202.0" font-size="11" fill="#64748b">99.9%</text></g>
+<g><title>Stable Diffusion XL: 99.9% flagged by pixels alone</title><rect x="0" y="208" width="680" height="20" fill="transparent"/><text x="142" y="222.0" font-size="12" fill="#1e293b" text-anchor="end">Stable Diffusion XL</text><path d="M150,212.0 H615.53 Q619.53,212.0 619.53,216.0 V220.0 Q619.53,224.0 615.53,224.0 H150 Z" fill="#2563eb"/><text x="625.53" y="222.0" font-size="11" fill="#64748b">99.9%</text></g>
+<g><title>Midjourney v5: 99.7% flagged by pixels alone</title><rect x="0" y="228" width="680" height="20" fill="transparent"/><text x="142" y="242.0" font-size="12" fill="#1e293b" text-anchor="end">Midjourney v5</text><path d="M150,232.0 H614.5899999999999 Q618.5899999999999,232.0 618.5899999999999,236.0 V240.0 Q618.5899999999999,244.0 614.5899999999999,244.0 H150 Z" fill="#2563eb"/><text x="624.5899999999999" y="242.0" font-size="11" fill="#64748b">99.7%</text></g>
+<g><title>Midjourney 7: 99.2% flagged by pixels alone</title><rect x="0" y="248" width="680" height="20" fill="transparent"/><text x="142" y="262.0" font-size="12" fill="#1e293b" text-anchor="end">Midjourney 7</text><path d="M150,252.0 H612.24 Q616.24,252.0 616.24,256.0 V260.0 Q616.24,264.0 612.24,264.0 H150 Z" fill="#2563eb"/><text x="622.24" y="262.0" font-size="11" fill="#64748b">99.2%</text></g>
+<g><title>DALL·E 3: 98.9% flagged by pixels alone</title><rect x="0" y="268" width="680" height="20" fill="transparent"/><text x="142" y="282.0" font-size="12" fill="#1e293b" text-anchor="end">DALL·E 3</text><path d="M150,272.0 H610.8299999999999 Q614.8299999999999,272.0 614.8299999999999,276.0 V280.0 Q614.8299999999999,284.0 610.8299999999999,284.0 H150 Z" fill="#2563eb"/><text x="620.8299999999999" y="282.0" font-size="11" fill="#64748b">98.9%</text></g>
+<g><title>Illustrious: 98.7% flagged by pixels alone</title><rect x="0" y="288" width="680" height="20" fill="transparent"/><text x="142" y="302.0" font-size="12" fill="#1e293b" text-anchor="end">Illustrious</text><path d="M150,292.0 H609.89 Q613.89,292.0 613.89,296.0 V300.0 Q613.89,304.0 609.89,304.0 H150 Z" fill="#2563eb"/><text x="619.89" y="302.0" font-size="11" fill="#64748b">98.7%</text></g>
+<g><title>Wan 2.5: 97.9% flagged by pixels alone</title><rect x="0" y="308" width="680" height="20" fill="transparent"/><text x="142" y="322.0" font-size="12" fill="#1e293b" text-anchor="end">Wan 2.5</text><path d="M150,312.0 H606.13 Q610.13,312.0 610.13,316.0 V320.0 Q610.13,324.0 606.13,324.0 H150 Z" fill="#2563eb"/><text x="616.13" y="322.0" font-size="11" fill="#64748b">97.9%</text></g>
+<g><title>Sora 2: 97.6% flagged by pixels alone</title><rect x="0" y="328" width="680" height="20" fill="transparent"/><text x="142" y="342.0" font-size="12" fill="#1e293b" text-anchor="end">Sora 2</text><path d="M150,332.0 H604.72 Q608.72,332.0 608.72,336.0 V340.0 Q608.72,344.0 604.72,344.0 H150 Z" fill="#2563eb"/><text x="614.72" y="342.0" font-size="11" fill="#64748b">97.6%</text></g>
+<g><title>Z Image: 97.4% flagged by pixels alone</title><rect x="0" y="348" width="680" height="20" fill="transparent"/><text x="142" y="362.0" font-size="12" fill="#1e293b" text-anchor="end">Z Image</text><path d="M150,352.0 H603.78 Q607.78,352.0 607.78,356.0 V360.0 Q607.78,364.0 603.78,364.0 H150 Z" fill="#2563eb"/><text x="613.78" y="362.0" font-size="11" fill="#64748b">97.4%</text></g>
+<g><title>Nano Banana Pro: 94.7% flagged by pixels alone</title><rect x="0" y="368" width="680" height="20" fill="transparent"/><text x="142" y="382.0" font-size="12" fill="#1e293b" text-anchor="end">Nano Banana Pro</text><path d="M150,372.0 H591.0899999999999 Q595.0899999999999,372.0 595.0899999999999,376.0 V380.0 Q595.0899999999999,384.0 591.0899999999999,384.0 H150 Z" fill="#2563eb"/><text x="601.0899999999999" y="382.0" font-size="11" fill="#64748b">94.7%</text></g>
+<g><title>Glide: 92.9% flagged by pixels alone</title><rect x="0" y="388" width="680" height="20" fill="transparent"/><text x="142" y="402.0" font-size="12" fill="#1e293b" text-anchor="end">Glide</text><path d="M150,392.0 H582.63 Q586.63,392.0 586.63,396.0 V400.0 Q586.63,404.0 582.63,404.0 H150 Z" fill="#2563eb"/><text x="592.63" y="402.0" font-size="11" fill="#64748b">92.9%</text></g>
+<g><title>GPT Image 2: 92.7% flagged by pixels alone</title><rect x="0" y="408" width="680" height="20" fill="transparent"/><text x="142" y="422.0" font-size="12" fill="#1e293b" text-anchor="end">GPT Image 2</text><path d="M150,412.0 H581.69 Q585.69,412.0 585.69,416.0 V420.0 Q585.69,424.0 581.69,424.0 H150 Z" fill="#2563eb"/><text x="591.69" y="422.0" font-size="11" fill="#64748b">92.7%</text></g>
+<g><title>Veo 3: 89.9% flagged by pixels alone</title><rect x="0" y="428" width="680" height="20" fill="transparent"/><text x="142" y="442.0" font-size="12" fill="#1e293b" text-anchor="end">Veo 3</text><path d="M150,432.0 H568.53 Q572.53,432.0 572.53,436.0 V440.0 Q572.53,444.0 568.53,444.0 H150 Z" fill="#2563eb"/><text x="578.53" y="442.0" font-size="11" fill="#64748b">89.9%</text></g>
+<g><title>Firefly: 82.2% flagged by pixels alone</title><rect x="0" y="448" width="680" height="20" fill="transparent"/><text x="142" y="462.0" font-size="12" fill="#1e293b" text-anchor="end" font-weight="600">Firefly</text><path d="M150,452.0 H532.3399999999999 Q536.3399999999999,452.0 536.3399999999999,456.0 V460.0 Q536.3399999999999,464.0 532.3399999999999,464.0 H150 Z" fill="#2563eb"/><text x="542.3399999999999" y="462.0" font-size="11" fill="#64748b">82.2%</text></g>
+<g><title>GPT Image 1.5: 66.1% flagged by pixels alone</title><rect x="0" y="468" width="680" height="20" fill="transparent"/><text x="142" y="482.0" font-size="12" fill="#1e293b" text-anchor="end" font-weight="600">GPT Image 1.5</text><path d="M150,472.0 H456.66999999999996 Q460.66999999999996,472.0 460.66999999999996,476.0 V480.0 Q460.66999999999996,484.0 456.66999999999996,484.0 H150 Z" fill="#2563eb"/><text x="466.66999999999996" y="482.0" font-size="11" fill="#64748b">66.1%</text></g>
+</svg>
+            </figure>
+            <p>Own generations, which are too few for the chart: ChatGPT 4 of 5, Copilot 6 of 8, Grok 8 of 8.</p>
+            <p>The two pixel checks complement each other. The camera pattern check fires on nearly every AI image, including DALL&middot;E, which leaves no grid. The grid check gives positive AI evidence, survives JPEG compression better, and caught 4 of 5 ChatGPT images that nearly passed the camera check. Veo 3's remaining images were too small or compressed for the gate, so they were not checked at all rather than missed.</p>
+            <div class="warning-box">
+                <p><strong>Current generators are learning to fake the camera pattern.</strong> 154 of 269 GPT Image 1.5 PNGs show a camera like checkerboard, and scored without labels, about 1 in 3 of its images slips past both pixel checks. ChatGPT originals show the same faint pattern, falling just short of the purity threshold.</p>
+            </div>
+            <p class="takeaway"><strong>In short:</strong> the pixels catch most AI images even without labels, but the newest generators are starting to slip through.</p>
+
+            <h3 id="res-phones">4.6 Real photos, and the phone problem</h3>
+            <blockquote class="question">Does the tool wrongly flag real photos?</blockquote>
+            <p>This test aims to find false alarms: real photos that the tool wrongly points to as AI. A tool that flags real photos is as unhelpful as one that misses AI, so the real photos were tested as carefully as the AI ones, and then attacked with fake phone files.</p>
+            <p>On Nikon camera photos the pixel checks behave as designed: the camera pattern was found on all 140 held out RAISE photos, and the grid check flagged none of 160. Phones were a different story, for the reasons in <a href="#phones">3.2</a>.</p>
+            <p><strong>Before the camera file check, 113 of 185 real phone photos (61%) were wrongly flagged as "hints only".</strong> The processing chain erased the camera pattern in 35% of phone photos and left a grid like ripple in 43%. It is not JPEG: camera photos saved at JPEG quality 98 down to 85 never set off the grid check. It depends on the phone: 13 of 36 phones were flagged on every photo and 8 never. Some phones leave a ripple 3 times stronger than any AI image, and two (Xiaomi Redmi Note 3, iPhone 5) leave one in exactly the same place as an AI grid.</p>
+            <p>No pixel rule fixed it. Every change to the grid check traded AI catches for phone false alarms almost one for one:</p>
+            <figure class="chart">
+                <figcaption>Changing the grid rule cut false alarms and AI catches together</figcaption>
+                <svg viewBox="0 0 680 222" width="100%" role="img" aria-labelledby="rt" font-family="-apple-system,Segoe UI,Roboto,sans-serif">
+<title id="rt">Each grid rule change cut phone false alarms and AI catches together</title>
+<rect x="190" y="6" width="10" height="10" rx="2" fill="#475569"/><text x="205" y="15" font-size="12" fill="#1e293b">Real phone photos wrongly flagged (of 185)</text>
+<rect x="190" y="22" width="10" height="10" rx="2" fill="#2563eb"/><text x="205" y="31" font-size="12" fill="#1e293b">AI images still caught (of 175)</text>
+<text x="182" y="57" font-size="12" fill="#1e293b" text-anchor="end">Original rule</text>
+<g><title>Original rule: 80 phone false alarms</title><path d="M190,40 H367.6216216216216 Q371.6216216216216,40 371.6216216216216,44 V49 Q371.6216216216216,53 367.6216216216216,53 H190 Z" fill="#475569"/><text x="377.6216216216216" y="51" font-size="11" fill="#64748b">80</text></g>
+<g><title>Original rule: 83 AI caught</title><path d="M190,55 H374.4324324324324 Q378.4324324324324,55 378.4324324324324,59 V64 Q378.4324324324324,68 374.4324324324324,68 H190 Z" fill="#2563eb"/><text x="384.4324324324324" y="66" font-size="11" fill="#64748b">83</text></g>
+<text x="182" y="101" font-size="12" fill="#1e293b" text-anchor="end">Ignore the finest ripple</text>
+<g><title>Ignore the finest ripple: 36 phone false alarms</title><path d="M190,84 H267.72972972972974 Q271.72972972972974,84 271.72972972972974,88 V93 Q271.72972972972974,97 267.72972972972974,97 H190 Z" fill="#475569"/><text x="277.72972972972974" y="95" font-size="11" fill="#64748b">36</text></g>
+<g><title>Ignore the finest ripple: 44 AI caught</title><path d="M190,99 H285.8918918918919 Q289.8918918918919,99 289.8918918918919,103 V108 Q289.8918918918919,112 285.8918918918919,112 H190 Z" fill="#2563eb"/><text x="295.8918918918919" y="110" font-size="11" fill="#64748b">44</text></g>
+<text x="182" y="145" font-size="12" fill="#1e293b" text-anchor="end">Only the 4 pixel ripple</text>
+<g><title>Only the 4 pixel ripple: 41 phone false alarms</title><path d="M190,128 H279.0810810810811 Q283.0810810810811,128 283.0810810810811,132 V137 Q283.0810810810811,141 279.0810810810811,141 H190 Z" fill="#475569"/><text x="289.0810810810811" y="139" font-size="11" fill="#64748b">41</text></g>
+<g><title>Only the 4 pixel ripple: 60 AI caught</title><path d="M190,143 H322.2162162162162 Q326.2162162162162,143 326.2162162162162,147 V152 Q326.2162162162162,156 322.2162162162162,156 H190 Z" fill="#2563eb"/><text x="332.2162162162162" y="154" font-size="11" fill="#64748b">60</text></g>
+<text x="182" y="189" font-size="12" fill="#1e293b" text-anchor="end">Require a symmetric ripple</text>
+<g><title>Require a symmetric ripple: 19 phone false alarms</title><path d="M190,172 H229.13513513513513 Q233.13513513513513,172 233.13513513513513,176 V181 Q233.13513513513513,185 229.13513513513513,185 H190 Z" fill="#475569"/><text x="239.13513513513513" y="183" font-size="11" fill="#64748b">19</text></g>
+<g><title>Require a symmetric ripple: 36 AI caught</title><path d="M190,187 H267.72972972972974 Q271.72972972972974,187 271.72972972972974,191 V196 Q271.72972972972974,200 267.72972972972974,200 H190 Z" fill="#2563eb"/><text x="277.72972972972974" y="198" font-size="11" fill="#64748b">36</text></g>
+</svg>
+            </figure>
+            <p>Checking the file instead of the pixels (the camera file check) fixed it:</p>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Set</th><th>Before</th><th>After</th></tr></thead>
+                    <tbody>
+                        <tr><td>Real phone photos (185 from 36 phones)</td><td>113 false hints</td><td><strong>0</strong>, all judged consistent</td></tr>
+                        <tr><td>AI images (12,083)</td><td></td><td><strong>Unchanged</strong>: no AI image passed as a camera file</td></tr>
+                        <tr><td>Disguised AI: phone labels copied as they are</td><td></td><td><strong>42 of 42</strong> caught</td></tr>
+                        <tr><td>Disguised AI: labels copied, resized to the phone's size</td><td></td><td><strong>37 of 42</strong> caught (the 5 misses copied photos with no preview)</td></tr>
+                        <tr><td>Disguised AI: resized, and the preview rebuilt</td><td></td><td><strong>0 of 42</strong> caught: the careful forger loophole</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="info-box">
+                <p><strong>Out of scope, but reported honestly:</strong> OpenFake's real photos are small, recompressed web copies with no camera labels. On those, the pixel checks give a false hint 84% of the time, because recompression and resizing destroy the camera pattern. None was ever called signed or claimed. This is exactly why shared and web copies are outside the current scope.</p>
+            </div>
+            <p class="takeaway"><strong>In short:</strong> phones fooled the pixel checks, checking the file instead fixed it, and one careful trick still gets through.</p>
+
+            <h3 id="res-fingerprint">4.7 Sensor fingerprint</h3>
+            <blockquote class="question">Can the tool tell whether a photo came from one exact phone?</blockquote>
+            <p>This test aims to check whether the sensor fingerprint separates my own phone's photos from everything else: other phones, real cameras and AI images dressed up as phone photos. In the chart, each dot is one photo. The further right, the stronger the match, and anything right of the dashed line counts as taken by my phone.</p>
+            <p>Tested on the main camera of my Galaxy S23 Ultra, using the middle 2048&times;2048 pixels of 12 megapixel photos. Each of my photos was tested against a fingerprint built from the others, so it could not match itself.</p>
+            <figure class="chart">
+                <figcaption>Fingerprint score of each photo (log scale). Every dot to the right of the dashed line is a match.</figcaption>
+                <svg viewBox="0 0 670 250" width="100%" role="img" aria-labelledby="ft" font-family="-apple-system,Segoe UI,Roboto,sans-serif">
+<title id="ft">Sensor fingerprint scores (PCE) for each photo, on a log scale. A match is 60 or more.</title>
+<line x1="250.0" y1="20" x2="250.0" y2="236" stroke="#e2e8f0"/><text x="250.0" y="14" font-size="11" fill="#64748b" text-anchor="middle">-10</text>
+<line x1="337.87290542262247" y1="20" x2="337.87290542262247" y2="236" stroke="#e2e8f0"/><text x="337.87290542262247" y="14" font-size="11" fill="#64748b" text-anchor="middle">0</text>
+<line x1="425.7458108452449" y1="20" x2="425.7458108452449" y2="236" stroke="#e2e8f0"/><text x="425.7458108452449" y="14" font-size="11" fill="#64748b" text-anchor="middle">10</text>
+<line x1="506.9979098758494" y1="20" x2="506.9979098758494" y2="236" stroke="#e2e8f0"/><text x="506.9979098758494" y="14" font-size="11" fill="#64748b" text-anchor="middle">100</text>
+<line x1="591.0500821732875" y1="20" x2="591.0500821732875" y2="236" stroke="#e2e8f0"/><text x="591.0500821732875" y="14" font-size="11" fill="#64748b" text-anchor="middle">1,000</text>
+<line x1="488.51936374324265" y1="20" x2="488.51936374324265" y2="236" stroke="#1e293b" stroke-dasharray="4 3"/><text x="492.51936374324265" y="247" font-size="11" fill="#1e293b">match line: 60</text>
+<text x="240" y="47.0" font-size="12" fill="#1e293b" text-anchor="end">Own photos, main lens, current software</text>
+<circle cx="566.9" cy="38.0" r="4.5" fill="#2563eb" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Own photos, main lens, current software: 517.2</title></circle>
+<circle cx="570.9" cy="43.0" r="4.5" fill="#2563eb" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Own photos, main lens, current software: 577.3</title></circle>
+<circle cx="579.7" cy="48.0" r="4.5" fill="#2563eb" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Own photos, main lens, current software: 734.0</title></circle>
+<circle cx="588.5" cy="38.0" r="4.5" fill="#2563eb" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Own photos, main lens, current software: 933.7</title></circle>
+<circle cx="588.7" cy="43.0" r="4.5" fill="#2563eb" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Own photos, main lens, current software: 937.8</title></circle>
+<circle cx="603.8" cy="48.0" r="4.5" fill="#2563eb" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Own photos, main lens, current software: 1,416.2</title></circle>
+<circle cx="614.0" cy="38.0" r="4.5" fill="#2563eb" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Own photos, main lens, current software: 1,872.7</title></circle>
+<circle cx="615.1" cy="43.0" r="4.5" fill="#2563eb" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Own photos, main lens, current software: 1,926.2</title></circle>
+<circle cx="620.6" cy="48.0" r="4.5" fill="#2563eb" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Own photos, main lens, current software: 2,238.1</title></circle>
+<circle cx="621.1" cy="38.0" r="4.5" fill="#2563eb" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Own photos, main lens, current software: 2,269.1</title></circle>
+<circle cx="621.5" cy="43.0" r="4.5" fill="#2563eb" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Own photos, main lens, current software: 2,298.3</title></circle>
+<circle cx="624.0" cy="48.0" r="4.5" fill="#2563eb" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Own photos, main lens, current software: 2,459.7</title></circle>
+<circle cx="627.4" cy="38.0" r="4.5" fill="#2563eb" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Own photos, main lens, current software: 2,698.3</title></circle>
+<circle cx="628.0" cy="43.0" r="4.5" fill="#2563eb" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Own photos, main lens, current software: 2,745.5</title></circle>
+<text x="240" y="81.0" font-size="12" fill="#1e293b" text-anchor="end">Own photos, older phone software</text>
+<circle cx="371.0" cy="72.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Own photos, older phone software: 1.5</title></circle>
+<circle cx="424.3" cy="77.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Own photos, older phone software: 9.6</title></circle>
+<text x="240" y="115.0" font-size="12" fill="#1e293b" text-anchor="end">Own photo, 3× zoom lens</text>
+<circle cx="285.9" cy="106.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Own photo, 3× zoom lens: -3.1</title></circle>
+<text x="240" y="149.0" font-size="12" fill="#1e293b" text-anchor="end">35 other phones</text>
+<circle cx="283.8" cy="140.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: -3.4</title></circle>
+<circle cx="283.9" cy="145.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: -3.4</title></circle>
+<circle cx="296.9" cy="150.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: -2.1</title></circle>
+<circle cx="298.0" cy="140.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: -2.0</title></circle>
+<circle cx="303.2" cy="145.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: -1.6</title></circle>
+<circle cx="307.1" cy="150.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: -1.3</title></circle>
+<circle cx="318.1" cy="140.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: -0.7</title></circle>
+<circle cx="321.6" cy="145.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: -0.6</title></circle>
+<circle cx="323.8" cy="150.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: -0.5</title></circle>
+<circle cx="324.2" cy="140.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: -0.5</title></circle>
+<circle cx="324.5" cy="145.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: -0.4</title></circle>
+<circle cx="328.0" cy="150.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: -0.3</title></circle>
+<circle cx="328.9" cy="140.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: -0.3</title></circle>
+<circle cx="333.8" cy="145.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: -0.1</title></circle>
+<circle cx="334.8" cy="150.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: -0.1</title></circle>
+<circle cx="335.3" cy="140.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: -0.1</title></circle>
+<circle cx="335.7" cy="145.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: -0.1</title></circle>
+<circle cx="337.3" cy="150.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: -0.0</title></circle>
+<circle cx="337.9" cy="140.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: 0.0</title></circle>
+<circle cx="338.1" cy="145.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: 0.0</title></circle>
+<circle cx="338.1" cy="150.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: 0.0</title></circle>
+<circle cx="338.3" cy="140.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: 0.0</title></circle>
+<circle cx="338.5" cy="145.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: 0.0</title></circle>
+<circle cx="340.3" cy="150.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: 0.1</title></circle>
+<circle cx="342.4" cy="140.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: 0.1</title></circle>
+<circle cx="343.5" cy="145.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: 0.2</title></circle>
+<circle cx="345.7" cy="150.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: 0.2</title></circle>
+<circle cx="348.5" cy="140.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: 0.3</title></circle>
+<circle cx="352.4" cy="145.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: 0.5</title></circle>
+<circle cx="353.1" cy="150.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: 0.5</title></circle>
+<circle cx="353.7" cy="140.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: 0.5</title></circle>
+<circle cx="354.7" cy="145.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: 0.6</title></circle>
+<circle cx="363.3" cy="150.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: 1.0</title></circle>
+<circle cx="365.2" cy="140.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: 1.1</title></circle>
+<circle cx="372.9" cy="145.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: 1.6</title></circle>
+<circle cx="382.3" cy="150.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: 2.4</title></circle>
+<circle cx="386.6" cy="140.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: 2.8</title></circle>
+<circle cx="388.4" cy="145.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>35 other phones: 3.0</title></circle>
+<text x="240" y="183.0" font-size="12" fill="#1e293b" text-anchor="end">Nikon cameras</text>
+<circle cx="275.4" cy="174.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Nikon cameras: -4.5</title></circle>
+<circle cx="294.2" cy="179.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Nikon cameras: -2.3</title></circle>
+<circle cx="326.4" cy="184.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Nikon cameras: -0.4</title></circle>
+<circle cx="335.8" cy="174.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Nikon cameras: -0.1</title></circle>
+<circle cx="336.8" cy="179.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Nikon cameras: -0.0</title></circle>
+<circle cx="337.6" cy="184.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Nikon cameras: -0.0</title></circle>
+<circle cx="337.7" cy="174.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Nikon cameras: -0.0</title></circle>
+<circle cx="337.9" cy="179.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Nikon cameras: 0.0</title></circle>
+<circle cx="338.3" cy="184.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Nikon cameras: 0.0</title></circle>
+<circle cx="338.9" cy="174.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Nikon cameras: 0.0</title></circle>
+<circle cx="343.2" cy="179.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Nikon cameras: 0.2</title></circle>
+<circle cx="353.1" cy="184.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Nikon cameras: 0.5</title></circle>
+<circle cx="364.1" cy="174.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Nikon cameras: 1.0</title></circle>
+<circle cx="373.1" cy="179.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Nikon cameras: 1.6</title></circle>
+<circle cx="393.1" cy="184.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>Nikon cameras: 3.5</title></circle>
+<text x="240" y="217.0" font-size="12" fill="#1e293b" text-anchor="end">AI disguised as phone photos</text>
+<circle cx="295.4" cy="208.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>AI disguised as phone photos: -2.2</title></circle>
+<circle cx="295.8" cy="213.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>AI disguised as phone photos: -2.2</title></circle>
+<circle cx="305.5" cy="218.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>AI disguised as phone photos: -1.4</title></circle>
+<circle cx="323.8" cy="208.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>AI disguised as phone photos: -0.5</title></circle>
+<circle cx="331.4" cy="213.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>AI disguised as phone photos: -0.2</title></circle>
+<circle cx="333.1" cy="218.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>AI disguised as phone photos: -0.1</title></circle>
+<circle cx="337.8" cy="208.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>AI disguised as phone photos: -0.0</title></circle>
+<circle cx="337.8" cy="213.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>AI disguised as phone photos: -0.0</title></circle>
+<circle cx="339.4" cy="218.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>AI disguised as phone photos: 0.0</title></circle>
+<circle cx="340.2" cy="208.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>AI disguised as phone photos: 0.1</title></circle>
+<circle cx="341.3" cy="213.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>AI disguised as phone photos: 0.1</title></circle>
+<circle cx="348.0" cy="218.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>AI disguised as phone photos: 0.3</title></circle>
+<circle cx="356.2" cy="208.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>AI disguised as phone photos: 0.7</title></circle>
+<circle cx="365.0" cy="213.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>AI disguised as phone photos: 1.1</title></circle>
+<circle cx="393.0" cy="218.0" r="4.5" fill="#475569" fill-opacity="0.85" stroke="#fff" stroke-width="1.5"><title>AI disguised as phone photos: 3.5</title></circle>
+</svg>
+            </figure>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Photos</th><th>PCE score</th><th>Result</th></tr></thead>
+                    <tbody>
+                        <tr><td>Own photos, main lens, current phone software</td><td><strong>517 to 2,746</strong></td><td>All 14 match</td></tr>
+                        <tr><td>Own photo taken with the 3&times; zoom lens</td><td>&minus;3</td><td>No match, correctly: a different sensor</td></tr>
+                        <tr><td>2 own photos from 2025, older phone software</td><td>2 and 10</td><td>No match (see <a href="#phones">3.2</a>)</td></tr>
+                        <tr><td>38 photos from 35 other phones</td><td>at most 3</td><td>None match</td></tr>
+                        <tr><td>15 Nikon camera photos</td><td>at most 3.5</td><td>None match</td></tr>
+                        <tr><td>15 disguised AI images (copied labels, rebuilt preview)</td><td>at most 3.5</td><td>None match</td></tr>
+                        <tr><td>AI image disguised as this exact phone</td><td>&minus;0.2</td><td>Called out: labels claim the camera, fingerprint missing</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>This is the strongest check in the project. A real match scores in the hundreds or thousands and everything else scores under 4, so there is no grey zone. It survives the phone processing that defeats the other pixel checks, and it closes the careful forger loophole for a phone the user owns: copied labels do not copy a sensor's flaws. The two photos from before the software update, and the zoom lens photo, show its limits: a different lens or an older software version gives no match.</p>
+            <p class="takeaway"><strong>In short:</strong> it is the strongest check in the project, and it even catches the careful fake from 4.6, but only for a phone you have built a fingerprint for.</p>
+        </section>
+
+        <!-- 5. LIMITATIONS -->
+        <section id="limitations" class="section">
+            <h2>5. Limitations &amp; Future Work</h2>
+
+            <h3 id="lim-now">5.1 Limitations</h3>
+            <ul>
+                <li><strong>Unlabelled AI only ever gets "hints only".</strong> This is by design: pixel traces can come from other causes, such as enlarging a real photo, so they are never presented as proof.</li>
+                <li><strong>A careful forger can disguise AI as a phone photo.</strong> Resizing an AI image to a phone's size, copying the camera labels and rebuilding the preview passes the camera file check, and the pixel hints are then not counted. This is only caught for a phone the user has a fingerprint for.</li>
+                <li><strong>Newer generators imitate camera traces.</strong> GPT Image 1.5 and ChatGPT already produce a faint camera like pattern.</li>
+                <li><strong>The sensor fingerprint is narrow.</strong> It needs reference photos from the phone, one fingerprint per lens and per software version, and photos of the same size. Resized or cropped copies cannot be compared yet. It has been tested on one phone.</li>
+                <li><strong>The location map reads only part of an image.</strong> Smooth, bright or strongly coloured areas are skipped, and on most phone photos and JPEGs at quality 90 or below the map cannot run at all.</li>
+                <li><strong>Gaps in the test data.</strong> DSLR and mirrorless camera JPEGs are untested, the location map has only been tested on pasted patches rather than real AI edits such as Generative Fill, and shared copies and screenshots are out of scope.</li>
+            </ul>
+
+            <h3 id="lim-next">5.2 Future work</h3>
+            <ul>
+                <li><strong>A database of camera fingerprints.</strong> Collecting fingerprints from many phones and cameras would let the tool go beyond "was this taken by my phone?" to forensically identifying which device, or at least which model, an image came from. Each sensor's fingerprint is unique, so a large collection could name the exact device when it is in the collection. The fingerprint step also removes periodic patterns shared by every phone of a model. Kept in a database instead of thrown away, those shared patterns could point to the model even when that exact phone has never been seen. An image claiming to be from one model but carrying another model's traces would then be caught too.</li>
+                <li>Let the sensor fingerprint search for the right scale and position, so resized and cropped copies can be compared, and test more phones.</li>
+                <li>Test on camera JPEGs from DSLR and mirrorless cameras.</li>
+                <li>A pixel check for generators that leave no upsampling grid, and a way to tell an AI decoder's grid apart from an ordinarily enlarged photo.</li>
+                <li>Test the location map on real AI edits (inpainting, Generative Fill, phone AI editors).</li>
+                <li>A simple graphical interface.</li>
+                <li>Later: support for images shared through messaging and social media apps, and screenshots.</li>
+            </ul>
+        </section>
+
+        <!-- REFERENCES -->
+        <section id="references" class="section">
+            <h2>References</h2>
+            <ol class="refs">
+                <li>Everypixel Journal, "AI Has Already Created As Many Images As Photographers Have Taken in 150 Years", August 2023. Reported by <a href="https://petapixel.com/2023/08/17/ai-has-taken-one-year-to-produce-as-many-images-as-photographers-did-in-150-years" target="_blank">PetaPixel</a>.</li>
+                <li>S.-Y. Wang, O. Wang, R. Zhang, A. Owens, A. A. Efros, "CNN-Generated Images Are Surprisingly Easy to Spot... for Now", CVPR 2020. <a href="https://arxiv.org/abs/1912.11035" target="_blank">arXiv:1912.11035</a></li>
+                <li>R. Corvi, D. Cozzolino, G. Zingarini, G. Poggi, K. Nagano, L. Verdoliva, "On the Detection of Synthetic Images Generated by Diffusion Models", ICASSP 2023. <a href="https://arxiv.org/abs/2211.00680" target="_blank">arXiv:2211.00680</a></li>
+                <li>U. Ojha, Y. Li, Y. J. Lee, "Towards Universal Fake Image Detectors that Generalize Across Generative Models", CVPR 2023. <a href="https://arxiv.org/abs/2302.10174" target="_blank">arXiv:2302.10174</a></li>
+                <li>"How well are open sourced AI-generated image detection models out-of-the-box: A comprehensive benchmark study", 2026. <a href="https://arxiv.org/abs/2602.07814" target="_blank">arXiv:2602.07814</a></li>
+                <li>N. A. Chandra et al., "Deepfake-Eval-2024: A Multi-Modal In-the-Wild Benchmark of Deepfakes Circulated in 2024", 2025. <a href="https://arxiv.org/abs/2503.02857" target="_blank">arXiv:2503.02857</a></li>
+                <li>A. C. Popescu, H. Farid, "Exposing Digital Forgeries in Color Filter Array Interpolated Images", IEEE Transactions on Signal Processing, 2005.</li>
+                <li>A. C. Gallagher, T. Chen, "Image Authentication by Detecting Traces of Demosaicing", CVPR Workshops 2008. <a href="https://ieeexplore.ieee.org/abstract/document/4562984" target="_blank">IEEE</a></li>
+                <li>R. Durall, M. Keuper, J. Keuper, "Watch Your Up-Convolution: CNN Based Generative Deep Neural Networks Are Failing to Reproduce Spectral Distributions", CVPR 2020. <a href="https://arxiv.org/abs/2003.01826" target="_blank">arXiv:2003.01826</a></li>
+                <li>J. Frank, T. Eisenhofer, L. Sch&ouml;nherr, A. Fischer, D. Kolossa, T. Holz, "Leveraging Frequency Analysis for Deep Fake Image Recognition", ICML 2020. <a href="https://arxiv.org/abs/2003.08685" target="_blank">arXiv:2003.08685</a></li>
+                <li>Q. Bammey, "Synthbuster: Towards Detection of Diffusion Model Generated Images", IEEE Open Journal of Signal Processing, 2023. <a href="https://zenodo.org/records/10066460" target="_blank">Dataset</a></li>
+                <li>D.-T. Dang-Nguyen, C. Pasquini, V. Conotter, G. Boato, "RAISE: A Raw Images Dataset for Digital Image Forensics", ACM MMSys 2015.</li>
+                <li>Coalition for Content Provenance and Authenticity (C2PA), <a href="https://c2pa.org" target="_blank">c2pa.org</a>, and the official trust list at <a href="https://github.com/c2pa-org/conformance-public" target="_blank">c2pa-org/conformance-public</a>.</li>
+                <li>Google, "SynthID Detector: a new portal to help identify AI-generated content", May 2025. <a href="https://blog.google/technology/ai/google-synthid-ai-content-detector/" target="_blank">Google blog</a></li>
+                <li>ShieldMnt, <a href="https://github.com/ShieldMnt/invisible-watermark" target="_blank">invisible-watermark</a> (MIT licence), used by Stable Diffusion's reference code.</li>
+                <li>M. Chen, J. Fridrich, M. Goljan, J. Luk&aacute;&scaron;, "Determining Image Origin and Integrity Using Sensor Noise", IEEE Transactions on Information Forensics and Security, 2008.</li>
+                <li>D. Shullani, M. Fontani, M. Iuliani, O. Al Shaya, A. Piva, "VISION: a video and image dataset for source identification", EURASIP Journal on Information Security, 2017.</li>
+                <li>OpenFake dataset, ComplexDataLab, <a href="https://huggingface.co/datasets/ComplexDataLab/OpenFake" target="_blank">Hugging Face</a> (CC BY NC 4.0).</li>
+            </ol>
+        </section>
+    </main>
+</div>
+
+<footer class="footer">
+    <p>&copy; 2026 Jerick Goh | Source code coming soon on <a href="https://github.com/J3rick" target="_blank">GitHub</a></p>
+</footer>
+
+<script>
+    // highlight the sidebar link of the section currently on screen
+    const links = document.querySelectorAll('.sidebar nav a');
+    const targets = [...links].map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+    function onScroll() {
+        let current = targets[0];
+        for (const t of targets) if (t.getBoundingClientRect().top <= 120) current = t;
+        links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current.id));
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+</script>
+
+</body>
+</html>
