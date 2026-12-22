@@ -281,10 +281,9 @@
             <p>If you have tried AI detectors before, you will know how they work: you upload an image and get back a number, something along the lines of "93% AI", but never a reason or any sign of how they decided it was AI. On top of that, most detectors are built with machine learning, which means they learn from images made by past generators. Research keeps finding that they struggle to keep up with newer ones: detectors built for older GAN generators faltered on diffusion images (Corvi et al., 2023), and a 2026 benchmark measured open source detectors at an average accuracy of only 18 to 30% on images from recent generators such as Flux, Firefly v4 and Midjourney v7 (see <a href="#lit-ml">2.1</a>).</p>
             <p>That led me to want a tool that detects AI from facts an image gives away, the kind a forensic examiner could point to. Sometimes the file simply says so, because the generator signed it or left its settings inside. And when those labels have been removed, the pixels can still give it away, because a real photo has passed through a camera sensor and an AI image never has.</p>
             <p>The idea of the toolchain goes like this: you give it an image, and it answers one question: <strong>is there evidence this image was made by AI?</strong> The answer comes first, and every piece of evidence behind it is listed underneath, so you can check the reasoning yourself.</p>
-            <p>I held myself to three rules along the way:</p>
+            <p>I held myself to two rules along the way:</p>
             <ul>
                 <li><strong>No machine learning.</strong> Every check is a classical forensic measurement with a threshold. All the thresholds live in one readable configuration file, and every report records a hash of that file, so any result can be traced back to the exact settings that produced it.</li>
-                <li><strong>Write the checks myself.</strong> Every check is my own code, so I know exactly what it measures and why. The one exception is checking digital signatures (C2PA). That is cryptography, where a small mistake in home made code could make a fake signature look genuine, so the tool uses the official C2PA library for that one step. Other forensic tools, such as ExifTool, were only used while testing, to double check that my own code gave the right answers. They are not part of the tool.</li>
                 <li><strong>Never overclaim.</strong> "No evidence" is never presented as "real". Weak hints are never added up into a stronger claim. When a check cannot run, or cannot read part of an image, the report says so.</li>
             </ul>
 
@@ -575,16 +574,16 @@
                 <figcaption><strong>The tool running on Kali Linux.</strong> It checks one real photo from my phone and three AI images from Grok, Copilot and ChatGPT. The video has captions and no sound.</figcaption>
             </figure>
             <figure class="demo">
-                <img src="assets/ai-detector/gui-signed.jpg" width="1240" height="840" alt="The tool showing the answer Signed: AI was used, for a ChatGPT image of a dog" loading="lazy">
-                <figcaption><strong>A ChatGPT download.</strong> OpenAI signs its images, so the tool can say it was made by AI and name who signed it.</figcaption>
+                <img src="assets/ai-detector/result-grok.jpg" width="988" height="558" alt="The tool showing the answer Claimed: the file says AI was used, for a Grok image of a coffee cup" loading="lazy">
+                <figcaption><strong>Grok: Claimed.</strong> The file has a record saying it was made with Grok Imagine. The record is signed, but with a certificate the app made for itself, so nobody trusted vouches for it.</figcaption>
             </figure>
             <figure class="demo">
-                <img src="assets/ai-detector/gui-map.jpg" width="1240" height="840" alt="The AI location map marking a pasted lake in red on a photo of noodles" loading="lazy">
-                <figcaption><strong>The AI location map.</strong> I pasted part of an AI image (the lake) into a photo of my noodles. Red marks where the camera pattern is missing, and faded areas could not be checked. This one worked, but many do not. I tried patches from 21 AI images on this photo, and the map marked something for only 8 of them. Moving each patch by a single pixel raised that to 18, because some generators leave a faint camera pattern of their own that can line up with the photo's.</figcaption>
+                <img src="assets/ai-detector/result-copilot.jpg" width="988" height="558" alt="The tool showing the answer Claimed: the file says AI was used, for a Copilot image of a kitchen counter" loading="lazy">
+                <figcaption><strong>Copilot: Claimed.</strong> Microsoft signed this one, but the certificate has expired and could not be matched to the trusted signer list. The label still says AI, so the answer is Claimed and not Signed.</figcaption>
             </figure>
             <figure class="demo">
-                <img src="assets/ai-detector/gui-disguised.jpg" width="1240" height="840" alt="The tool reporting that a disguised AI image claims to be from the user's phone but does not match its sensor fingerprint" loading="lazy">
-                <figcaption><strong>An AI image disguised as my phone's photo.</strong> I copied my phone's camera labels onto an AI image, and the camera file check believes them. The sensor fingerprint does not: the photo claims to be from my phone, but the fingerprint is not there.</figcaption>
+                <img src="assets/ai-detector/result-chatgpt.jpg" width="988" height="558" alt="The tool showing the answer Signed: AI was used, for a ChatGPT image of a church" loading="lazy">
+                <figcaption><strong>ChatGPT: Signed.</strong> OpenAI signs its images with a certificate on the trusted list, so the tool can say it was made by AI and name who signed it. This is the strongest answer it can give.</figcaption>
             </figure>
         </section>
 
@@ -895,7 +894,7 @@
                 <li><strong>A careful forger can disguise AI as a phone photo.</strong> Resizing an AI image to a phone's size, copying the camera labels and rebuilding the preview passes the camera file check, and the pixel hints are then not counted. This is only caught for a phone the user has a fingerprint for.</li>
                 <li><strong>Newer generators imitate camera traces.</strong> GPT Image 1.5 and ChatGPT already produce a faint camera like pattern.</li>
                 <li><strong>The sensor fingerprint is narrow.</strong> It needs reference photos from the phone, one fingerprint per lens and per software version, and photos of the same size. Resized or cropped copies cannot be compared yet. It has been tested on one phone.</li>
-                <li><strong>The location map reads only part of an image.</strong> Smooth, bright or strongly coloured areas are skipped, and on most phone photos and JPEGs at quality 90 or below the map cannot run at all.</li>
+                <li><strong>The location map reads only part of an image.</strong> Smooth, bright or strongly coloured areas are skipped, and on most phone photos and JPEGs at quality 90 or below the map cannot run at all. It also misses pasted AI pieces. I pasted patches from 21 AI images into one of my photos, and the map marked something for only 8 of them. Moving each patch by a single pixel raised that to 18, because some generators leave a faint camera pattern of their own that can line up with the photo's.</li>
                 <li><strong>Gaps in the test data.</strong> DSLR and mirrorless camera JPEGs are untested, the location map has only been tested on pasted patches rather than real AI edits such as Generative Fill, and shared copies and screenshots are out of scope.</li>
             </ul>
 
