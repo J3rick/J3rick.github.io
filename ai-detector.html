@@ -570,13 +570,9 @@
             <p>A few words on the screen are worth knowing. <strong>Not run</strong> means a check was skipped, either because the pixels cannot be trusted or because no fingerprint was loaded. <strong>Hint, not counted</strong> means a pixel check reacted, but the file looks like a real camera photo, and phone processing is known to cause that. The details behind each check are in <a href="#labels">3.5</a> and <a href="#pixels">3.6</a>.</p>
 
             <h4>Demo</h4>
-            <!-- DEMO VIDEO: save your recording as assets/ai-detector/demo.mp4, then replace the placeholder-box div below with:
-                 <video controls playsinline preload="metadata" src="assets/ai-detector/demo.mp4"></video> -->
             <figure class="demo">
-                <div class="placeholder-box" style="margin: 0; border: none; border-radius: 0; aspect-ratio: 16 / 9; display: flex; flex-direction: column; justify-content: center;">
-                    <i class="fa fa-play-circle-o"></i>
-                    <p>Demo video coming soon</p>
-                </div>
+                <video controls playsinline preload="metadata" width="1280" height="720" poster="assets/ai-detector/demo-poster.jpg" src="assets/ai-detector/demo.mp4" aria-label="Captioned demo of the tool checking one real photo and three AI images"></video>
+                <figcaption><strong>The tool running on Kali Linux.</strong> It checks one real photo from my phone and three AI images from Grok, Copilot and ChatGPT. The video has captions and no sound.</figcaption>
             </figure>
             <figure class="demo">
                 <img src="assets/ai-detector/gui-signed.jpg" width="1240" height="840" alt="The tool showing the answer Signed: AI was used, for a ChatGPT image of a dog" loading="lazy">
