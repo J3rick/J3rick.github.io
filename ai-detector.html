@@ -217,7 +217,7 @@
         <section id="problem" class="section">
             <h2>1. The Problem</h2>
 
-            <p>Generating a photorealistic image now takes a sentence and a few seconds. By August 2023, an analysis by Everypixel estimated that more than <strong>15 billion images</strong> had already been created with text to image tools since 2022, roughly as many as photographers took in the first 150 years of photography. Later estimates put the total far higher. These images are used for art and design, but also for scams, fake news, fake evidence and impersonation.</p>
+            <p>Generating a photorealistic image now takes a sentence and a few seconds. By August 2023, an analysis by Everypixel estimated that more than <strong>15 billion images</strong> had already been created with text to image tools since 2022, roughly as many as photographers took in the first 150 years of photography. These images are used for art and design, but also for scams, fake news, fake evidence and impersonation.</p>
 
             <p>The obvious response is an "AI detector". Almost every detector available today, academic or commercial, is itself a machine learning model: a neural network trained on large collections of real and AI generated images, which outputs a probability such as "97% AI". That approach has three problems:</p>
             <ul>
@@ -242,14 +242,14 @@
             <p>Classical image forensics looks for physical and mathematical traces that a process must leave, rather than patterns a model has learned.</p>
             <ul>
                 <li><strong>Camera colour filter traces.</strong> A camera sensor records one colour per pixel through a colour filter array and interpolates the rest (demosaicing). <strong>Popescu &amp; Farid (2005)</strong> showed this interpolation leaves periodic correlations that can expose tampering. <strong>Gallagher &amp; Chen (2008)</strong> used the presence of demosaicing traces to separate real photographs from computer graphics. Synthetic images never pass through a sensor, so they should lack these traces.</li>
-                <li><strong>Spectral artifacts of upsampling.</strong> <strong>Durall et al. (CVPR 2020)</strong> and <strong>Frank et al. (ICML 2020)</strong> showed that the upsampling layers generators use to enlarge their output leave characteristic peaks in the frequency spectrum, consistent across architectures. Corvi and colleagues found similar regular patterns in the spectra of diffusion model images.</li>
+                <li><strong>Spectral artifacts of upsampling.</strong> <strong>Durall et al. (CVPR 2020)</strong> and <strong>Frank et al. (ICML 2020)</strong> showed that the upsampling layers GAN generators use to enlarge their output leave visible errors in the frequency spectrum, across different architectures. Corvi and colleagues found regular peaks in the spectra of some diffusion models too, such as Stable Diffusion, but much weaker ones in others, such as DALL&middot;E 2.</li>
             </ul>
             <p>Many recent papers feed such traces into neural networks. This project instead keeps them as transparent, rule based measurements with published thresholds.</p>
 
             <h3 id="lit-provenance">2.3 Provenance and watermarking</h3>
             <ul>
                 <li><strong>C2PA Content Credentials</strong> is an open standard (backed by Adobe, Microsoft, Google, OpenAI and others) for attaching a cryptographically signed record of how an image was made. OpenAI's image generator, for example, signs its outputs. Its weakness is that the record is metadata: many platforms strip it on upload, and anyone can remove it.</li>
-                <li><strong>Google SynthID</strong> embeds an invisible watermark in content made by Google's models. Google opened the <strong>SynthID Detector</strong> portal in 2025, but it only recognises Google's own watermark, so a negative result says nothing about images from other tools.</li>
+                <li><strong>Google SynthID</strong> embeds an invisible watermark in content made by Google's models. Google opened the <strong>SynthID Detector</strong> portal in 2025, but it only recognises the SynthID watermark, which is used by Google and a few partners such as NVIDIA. A negative result says nothing about images from other tools.</li>
                 <li><strong>Open watermarks.</strong> Stable Diffusion's official code adds a public invisible watermark (the <span class="inline-code">invisible-watermark</span> library's DWT method). Because the method is public, anyone can read it, but also add or remove it.</li>
             </ul>
 
@@ -264,7 +264,7 @@
                         <tr><td><strong>Sensity</strong></td><td>Learned deepfake and AI image detection aimed at forensic investigation and identity verification.</td><td>Proprietary models. Accuracy claims are not independently reproduced.</td></tr>
                         <tr><td><strong>Reality Defender</strong></td><td>Ensemble of detection models offered as an API that plugs into existing workflows.</td><td>Probability output. Must be retrained as new generators appear.</td></tr>
                         <tr><td><strong>AI or Not</strong></td><td>Free single image checks on the web, paid API for bulk use.</td><td>Single verdict with a confidence. No evidence a user can verify.</td></tr>
-                        <tr><td><strong>SynthID Detector</strong> (Google)</td><td>Detects Google's own invisible watermark and highlights where it is.</td><td>Only covers content from Google's tools.</td></tr>
+                        <tr><td><strong>SynthID Detector</strong> (Google)</td><td>Detects Google's own invisible watermark and highlights where it is.</td><td>Only covers content that carries SynthID, mostly from Google's tools.</td></tr>
                         <tr><td><strong>Content Credentials verify</strong> (C2PA)</td><td>Reads and validates signed provenance records.</td><td>Says nothing once the credentials have been stripped.</td></tr>
                     </tbody>
                 </table>
@@ -917,13 +917,13 @@
                 <li>S.-Y. Wang, O. Wang, R. Zhang, A. Owens, A. A. Efros, "CNN-Generated Images Are Surprisingly Easy to Spot... for Now", CVPR 2020. <a href="https://arxiv.org/abs/1912.11035" target="_blank">arXiv:1912.11035</a></li>
                 <li>R. Corvi, D. Cozzolino, G. Zingarini, G. Poggi, K. Nagano, L. Verdoliva, "On the Detection of Synthetic Images Generated by Diffusion Models", ICASSP 2023. <a href="https://arxiv.org/abs/2211.00680" target="_blank">arXiv:2211.00680</a></li>
                 <li>U. Ojha, Y. Li, Y. J. Lee, "Towards Universal Fake Image Detectors that Generalize Across Generative Models", CVPR 2023. <a href="https://arxiv.org/abs/2302.10174" target="_blank">arXiv:2302.10174</a></li>
-                <li>"How well are open sourced AI-generated image detection models out-of-the-box: A comprehensive benchmark study", 2026. <a href="https://arxiv.org/abs/2602.07814" target="_blank">arXiv:2602.07814</a></li>
+                <li>S. Ren et al., "How well are open sourced AI-generated image detection models out-of-the-box: A comprehensive benchmark study", 2026. <a href="https://arxiv.org/abs/2602.07814" target="_blank">arXiv:2602.07814</a></li>
                 <li>N. A. Chandra et al., "Deepfake-Eval-2024: A Multi-Modal In-the-Wild Benchmark of Deepfakes Circulated in 2024", 2025. <a href="https://arxiv.org/abs/2503.02857" target="_blank">arXiv:2503.02857</a></li>
                 <li>A. C. Popescu, H. Farid, "Exposing Digital Forgeries in Color Filter Array Interpolated Images", IEEE Transactions on Signal Processing, 2005.</li>
                 <li>A. C. Gallagher, T. Chen, "Image Authentication by Detecting Traces of Demosaicing", CVPR Workshops 2008. <a href="https://ieeexplore.ieee.org/abstract/document/4562984" target="_blank">IEEE</a></li>
                 <li>R. Durall, M. Keuper, J. Keuper, "Watch Your Up-Convolution: CNN Based Generative Deep Neural Networks Are Failing to Reproduce Spectral Distributions", CVPR 2020. <a href="https://arxiv.org/abs/2003.01826" target="_blank">arXiv:2003.01826</a></li>
                 <li>J. Frank, T. Eisenhofer, L. Sch&ouml;nherr, A. Fischer, D. Kolossa, T. Holz, "Leveraging Frequency Analysis for Deep Fake Image Recognition", ICML 2020. <a href="https://arxiv.org/abs/2003.08685" target="_blank">arXiv:2003.08685</a></li>
-                <li>Q. Bammey, "Synthbuster: Towards Detection of Diffusion Model Generated Images", IEEE Open Journal of Signal Processing, 2023. <a href="https://zenodo.org/records/10066460" target="_blank">Dataset</a></li>
+                <li>Q. Bammey, "Synthbuster: Towards Detection of Diffusion Model Generated Images", IEEE Open Journal of Signal Processing, vol. 5, 2024. <a href="https://zenodo.org/records/10066460" target="_blank">Dataset</a></li>
                 <li>D.-T. Dang-Nguyen, C. Pasquini, V. Conotter, G. Boato, "RAISE: A Raw Images Dataset for Digital Image Forensics", ACM MMSys 2015.</li>
                 <li>Coalition for Content Provenance and Authenticity (C2PA), <a href="https://c2pa.org" target="_blank">c2pa.org</a>, and the official trust list at <a href="https://github.com/c2pa-org/conformance-public" target="_blank">c2pa-org/conformance-public</a>.</li>
                 <li>Google, "SynthID Detector: a new portal to help identify AI-generated content", May 2025. <a href="https://blog.google/technology/ai/google-synthid-ai-content-detector/" target="_blank">Google blog</a></li>
