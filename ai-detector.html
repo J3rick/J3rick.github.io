@@ -113,6 +113,14 @@
         .shot .why { display: block; color: #475569; margin-top: 0.4rem; }
         .credit { font-size: 0.8rem !important; color: #94a3b8 !important; }
 
+        .pipe-scroll { overflow-x: auto; }
+        .pipe-scroll svg { min-width: 640px; }
+
+        .demo { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; margin: 1.5rem 0; }
+        .demo video, .demo img { display: block; width: 100%; height: auto; }
+        .demo figcaption { padding: 0.75rem 1rem 0.9rem; font-size: 0.9rem; color: #475569; line-height: 1.6; border-top: 1px solid #e2e8f0; }
+        .demo figcaption strong { color: #334155; }
+
         blockquote.question { margin: 0.25rem 0 1rem; padding: 0.6rem 1rem; border-left: 4px solid #2563eb; background: #fff; color: #1e293b; font-size: 1.05rem; font-style: italic; border-radius: 0 6px 6px 0; }
         .takeaway { background: #f1f5f9; padding: 0.75rem 1rem; border-radius: 6px; color: #334155 !important; }
 
@@ -172,6 +180,7 @@
                         <li><a href="#labels">Layer 1: file labels</a></li>
                         <li><a href="#pixels">Layer 2: pixel checks</a></li>
                         <li><a href="#answers">How it answers</a></li>
+                        <li><a href="#demo">The tool in action</a></li>
                     </ul>
                 </li>
                 <li><a href="#results">4. Results</a>
@@ -216,17 +225,13 @@
                 <li><strong>It struggles to generalise.</strong> Detectors learn the quirks of the generators they were trained on. Independent benchmarks keep finding that accuracy drops sharply on newer generators and on images that were compressed or resized by social media.</li>
                 <li><strong>It is an arms race.</strong> Each new generator is trained to look more realistic, and the detector must be retrained to catch up.</li>
             </ul>
-
-            <div class="info-box">
-                <p><strong>Our approach:</strong> instead of training a model to guess, look for <strong>facts</strong> about the image that can be verified and explained. Was it cryptographically signed by the generator? Does the file carry a generator's settings or an invisible watermark? Do the pixels contain the physical fingerprint of a camera sensor, or the regular grid an AI decoder leaves? Every conclusion comes with the evidence behind it, and the tool says honestly when it found nothing.</p>
-            </div>
         </section>
 
         <!-- 2. LITERATURE -->
         <section id="literature" class="section">
             <h2>2. Literature Review &amp; Related Work</h2>
 
-            <p>Work on telling synthetic images apart from real photographs falls into three families: learned detectors, classical (signal based) forensics, and provenance and watermarking. This project draws on the last two.</p>
+            <p>Work on telling synthetic images apart from real photographs falls into three families: learned detectors, classical (signal based) forensics, and provenance and watermarking.</p>
 
             <h3 id="lit-ml">2.1 Learned detectors</h3>
             <p><strong>Wang et al. (CVPR 2020)</strong> showed that a standard image classifier trained on images from a single GAN (ProGAN) generalised surprisingly well to other GAN architectures, because CNN generators share systematic flaws. The title itself carried the warning: <em>"surprisingly easy to spot... for now"</em>.</p>
@@ -326,7 +331,7 @@
             </div>
 
             <h3 id="pipeline">3.4 Pipeline</h3>
-            <p>Every image goes through the same five steps, in the same order. Nothing is skipped even if an earlier step found AI.</p>
+            <p>Every image goes through the same five steps, in the same order. Nothing is skipped even if an earlier step found AI. There is a picture of the whole flow in <a href="#demo">3.8</a>.</p>
             <div class="flow">
                 <div class="flow-step">
                     <div class="flow-num"><span>1</span></div>
@@ -346,7 +351,7 @@
                 </div>
                 <div class="flow-step">
                     <div class="flow-num"><span>5</span></div>
-                    <div class="flow-card"><h4>AI answer &amp; report</h4><p>The strongest piece of evidence sets one headline answer. If the camera file check or the sensor fingerprint shows the file came from a real camera, the pixel hints are still shown but marked "not counted". Output as readable text or JSON.</p></div>
+                    <div class="flow-card"><h4>AI answer &amp; report</h4><p>The strongest piece of evidence sets one headline answer. If the camera file check or the sensor fingerprint shows the file came from a real camera, the pixel hints are still shown but marked "not counted". The answer can be read in the desktop app, as text or as JSON.</p></div>
                 </div>
             </div>
 
@@ -361,7 +366,7 @@
                     <tbody>
                         <tr><td><strong>Trusted</strong></td><td>Signature and hashes are correct, and the signer chains to the official C2PA Trust List (34 root and issuing certificates, including Adobe, DigiCert, Google and Samsung).</td><td><span class="tier tier-signed">Signed</span></td></tr>
                         <tr><td><strong>Valid</strong></td><td>Signature and hashes are correct, but the signer is unknown. Anyone can make a certificate, so this only proves that <em>someone</em> signed it.</td><td><span class="tier tier-claimed">Claimed</span></td></tr>
-                        <tr><td><strong>Expired</strong></td><td>Signed by a known party, but the certificate has since expired.</td><td><span class="tier tier-claimed">Claimed</span></td></tr>
+                        <tr><td><strong>Expired</strong></td><td>The certificate has since expired, so the tool can no longer confirm that the signer is on the trusted list.</td><td><span class="tier tier-claimed">Claimed</span></td></tr>
                         <tr><td><strong>Tampered</strong></td><td>The pixels no longer match the signed hash: the image changed after signing.</td><td>Never signed</td></tr>
                     </tbody>
                 </table>
@@ -452,6 +457,139 @@
       pixels: Camera colour filter pattern found (strength 0.14,
         agreement 1.00, purity 0.99).
       pixels: No regular 4 and 8 pixel grid found (score 0.05).</pre>
+
+            <h3 id="demo">3.8 The tool in action</h3>
+            <p>This is what it all looks like put together. The tool can be used from the command line or as a desktop app with its own window. It runs only on your own computer, so nothing gets uploaded to the internet. Before the demo, here is what happens behind the scenes when you open an image.</p>
+
+            <h4>What happens to your image</h4>
+            <figure class="chart">
+                <figcaption>The pipeline, from image to answer</figcaption>
+                <div class="pipe-scroll">
+<svg viewBox="0 0 840 724" width="100%" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" role="img" aria-labelledby="pipe-title"><title id="pipe-title">Pipeline: the image is loaded, checked for reliability, passed through file label checks and pixel checks, and given one answer</title><defs><marker id="pipe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"/></marker></defs>
+<rect x="20" y="20" width="200" height="84" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="120" y="57" font-size="17" font-weight="600" fill="#1e293b" text-anchor="middle">Your image</text>
+<text x="120" y="80" font-size="13" font-weight="400" fill="#475569" text-anchor="middle">an original file</text>
+<rect x="290" y="20" width="230" height="84" rx="10" fill="#fff" stroke="#e2e8f0" stroke-width="1.5"/>
+<circle cx="314" cy="45" r="13" fill="#2563eb"/>
+<text x="314" y="50" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">1</text>
+<text x="336" y="50" font-size="16" font-weight="600" fill="#1e293b" text-anchor="start">Load once</text>
+<text x="310" y="78" font-size="13" font-weight="400" fill="#475569" text-anchor="start">Read the file and its pixels</text>
+<rect x="590" y="20" width="230" height="84" rx="10" fill="#fff" stroke="#e2e8f0" stroke-width="1.5"/>
+<circle cx="614" cy="45" r="13" fill="#2563eb"/>
+<text x="614" y="50" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">2</text>
+<text x="636" y="50" font-size="16" font-weight="600" fill="#1e293b" text-anchor="start">Reliability gate</text>
+<text x="610" y="78" font-size="13" font-weight="400" fill="#475569" text-anchor="start">Can the pixels be trusted?</text>
+<path d="M220 62 H282" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#pipe-arrow)"/>
+<path d="M520 62 H582" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#pipe-arrow)"/>
+<path d="M705 104 V126 H215 V148" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#pipe-arrow)"/>
+<rect x="20" y="156" width="390" height="346" rx="12" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+<circle cx="48" cy="184" r="13" fill="#2563eb"/>
+<text x="48" y="189" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">3</text>
+<text x="70" y="190" font-size="17" font-weight="600" fill="#1e293b" text-anchor="start">Layer 1: file labels</text>
+<text x="40" y="217" font-size="13" font-weight="400" fill="#475569" text-anchor="start">What does the file say about itself?</text>
+<rect x="36" y="232" width="358" height="44" rx="7" fill="#fff" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="48" y="251" font-size="13.5" font-weight="600" fill="#1e293b" text-anchor="start">Content Credentials (C2PA)</text>
+<text x="48" y="268" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Is there a signed record that says AI made it?</text>
+<rect x="36" y="284" width="358" height="44" rx="7" fill="#fff" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="48" y="303" font-size="13.5" font-weight="600" fill="#1e293b" text-anchor="start">Generator settings</text>
+<text x="48" y="320" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Did an AI app leave its prompt and settings inside?</text>
+<rect x="36" y="336" width="358" height="44" rx="7" fill="#fff" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="48" y="355" font-size="13.5" font-weight="600" fill="#1e293b" text-anchor="start">XMP AI label</text>
+<text x="48" y="372" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Is it marked as AI in the metadata?</text>
+<rect x="36" y="388" width="358" height="44" rx="7" fill="#fff" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="48" y="407" font-size="13.5" font-weight="600" fill="#1e293b" text-anchor="start">Invisible watermark</text>
+<text x="48" y="424" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Is Stable Diffusion's hidden mark in the image?</text>
+<rect x="36" y="440" width="358" height="44" rx="7" fill="#fff" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="48" y="459" font-size="13.5" font-weight="600" fill="#1e293b" text-anchor="start">Camera file check</text>
+<text x="48" y="476" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Do the camera labels fit the rest of the file?</text>
+<rect x="430" y="156" width="390" height="346" rx="12" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.5"/>
+<circle cx="458" cy="184" r="13" fill="#2563eb"/>
+<text x="458" y="189" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">4</text>
+<text x="480" y="190" font-size="17" font-weight="600" fill="#1e293b" text-anchor="start">Layer 2: pixel checks</text>
+<text x="450" y="217" font-size="13" font-weight="400" fill="#475569" text-anchor="start">What traces are left in the picture itself?</text>
+<rect x="446" y="232" width="358" height="44" rx="7" fill="#fff" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="458" y="251" font-size="13.5" font-weight="600" fill="#1e293b" text-anchor="start">Camera pattern</text>
+<text x="458" y="268" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Did this picture pass through a camera sensor?</text>
+<rect x="446" y="284" width="358" height="44" rx="7" fill="#fff" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="458" y="303" font-size="13.5" font-weight="600" fill="#1e293b" text-anchor="start">AI grid</text>
+<text x="458" y="320" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Is there a ripple that AI generators leave behind?</text>
+<rect x="446" y="336" width="358" height="44" rx="7" fill="#fff" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="458" y="355" font-size="13.5" font-weight="600" fill="#1e293b" text-anchor="start">AI location map</text>
+<text x="458" y="372" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Which parts are missing the camera pattern?</text>
+<rect x="446" y="388" width="358" height="44" rx="7" fill="#fff" stroke="#e2e8f0" stroke-width="1.5"/>
+<text x="458" y="407" font-size="13.5" font-weight="600" fill="#1e293b" text-anchor="start">Sensor fingerprint (optional)</text>
+<text x="458" y="424" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">Was it taken by my own phone?</text>
+<text x="446" y="462" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">The first three are skipped if the gate says no.</text>
+<text x="446" y="481" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">The fingerprint runs either way.</text>
+<path d="M410 330 H422" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#pipe-arrow)"/>
+<path d="M625 502 V526 H420 V546" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#pipe-arrow)"/>
+<rect x="20" y="554" width="800" height="150" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+<circle cx="48" cy="582" r="13" fill="#2563eb"/>
+<text x="48" y="587" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">5</text>
+<text x="70" y="588" font-size="17" font-weight="600" fill="#1e293b" text-anchor="start">One answer, set by the strongest evidence</text>
+<rect x="36" y="608" width="186" height="82" rx="8" fill="#dcfce7" stroke="#dcfce7" stroke-width="1.5"/>
+<text x="48" y="631" font-size="14.5" font-weight="600" fill="#166534" text-anchor="start">Signed</text>
+<text x="48" y="653" font-size="12.5" font-weight="400" fill="#334155" text-anchor="start">A trusted signature</text>
+<text x="48" y="671" font-size="12.5" font-weight="400" fill="#334155" text-anchor="start">says AI was used</text>
+<rect x="230" y="608" width="186" height="82" rx="8" fill="#fef3c7" stroke="#fef3c7" stroke-width="1.5"/>
+<text x="242" y="631" font-size="14.5" font-weight="600" fill="#92400e" text-anchor="start">Claimed</text>
+<text x="242" y="653" font-size="12.5" font-weight="400" fill="#334155" text-anchor="start">A label says AI, but it</text>
+<text x="242" y="671" font-size="12.5" font-weight="400" fill="#334155" text-anchor="start">cannot be fully verified</text>
+<rect x="424" y="608" width="186" height="82" rx="8" fill="#e0e7ff" stroke="#e0e7ff" stroke-width="1.5"/>
+<text x="436" y="631" font-size="14.5" font-weight="600" fill="#3730a3" text-anchor="start">Hints only</text>
+<text x="436" y="653" font-size="12.5" font-weight="400" fill="#334155" text-anchor="start">Only the pixels</text>
+<text x="436" y="671" font-size="12.5" font-weight="400" fill="#334155" text-anchor="start">point to AI</text>
+<rect x="618" y="608" width="186" height="82" rx="8" fill="#f1f5f9" stroke="#f1f5f9" stroke-width="1.5"/>
+<text x="630" y="631" font-size="14.5" font-weight="600" fill="#475569" text-anchor="start">No evidence</text>
+<text x="630" y="653" font-size="12.5" font-weight="400" fill="#334155" text-anchor="start">Nothing found. This does</text>
+<text x="630" y="671" font-size="12.5" font-weight="400" fill="#334155" text-anchor="start">not mean it is real</text>
+</svg>
+                </div>
+            </figure>
+            <p>First the tool opens the file and decides whether its pixels can be trusted. A tiny image, a heavily compressed one or a screenshot has lost the fine detail the pixel checks need, so for those they are skipped and the report says why. Then come the two layers. <strong>Layer 1</strong> reads what the file says about itself. <strong>Layer 2</strong> measures the picture itself, which still works when every label has been removed. At the end, the strongest piece of evidence decides the answer.</p>
+
+            <h4>What each check does</h4>
+            <p>Each check has its own row on the screen, except the location map, which appears under your picture. This is what each one is doing:</p>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Check</th><th>What it does</th><th>What the result tells you</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Content Credentials (C2PA)</strong></td><td>Looks for a signed record inside the file, checks that the signature is genuine and that the image has not changed since, and reads what the record says about how the image was made.</td><td>The strongest evidence there is. If a trusted company signed it, the answer is Signed. If the signer cannot be confirmed, it is Claimed.</td></tr>
+                        <tr><td><strong>AI generator settings</strong></td><td>Searches the hidden text in PNG files for the prompt, seed and model name that Stable Diffusion apps save.</td><td>Finding them usually names the exact tool. Anyone can add or delete this text, so it counts as Claimed.</td></tr>
+                        <tr><td><strong>EXIF labels</strong></td><td>Looks for the same settings in the comment field that cameras and apps write into photos.</td><td>Same as above: Claimed.</td></tr>
+                        <tr><td><strong>XMP AI label</strong></td><td>Reads the standard metadata field that marks an image as made or edited with AI.</td><td>A clear statement, but not signed, so Claimed.</td></tr>
+                        <tr><td><strong>Invisible watermark</strong></td><td>Decodes the hidden message that Stable Diffusion's official code puts into the pixels.</td><td>A match means it came from that code. It is an open watermark that anyone could copy, so Claimed.</td></tr>
+                        <tr><td><strong>Camera file check</strong></td><td>Compares the camera labels with the rest of the file: the picture size, the small preview stored inside, the format and the capture settings.</td><td>If everything agrees, it looks like a real camera file, and hints from the camera pattern and AI grid are shown but not counted.</td></tr>
+                        <tr><td><strong>Camera pattern</strong></td><td>Looks for the faint checkerboard a camera sensor leaves across the whole photo.</td><td>Missing means a weak hint of AI. Some AI images imitate it, so finding it does not prove the photo is real.</td></tr>
+                        <tr><td><strong>AI grid</strong></td><td>Looks for a faint ripple that repeats every 4 or 8 pixels, left when a generator enlarges its image in steps.</td><td>Found means a weak hint of AI. Not every generator leaves one.</td></tr>
+                        <tr><td><strong>AI location map</strong></td><td>Goes through a photo square by square and marks where the camera pattern is missing.</td><td>Red areas may have been replaced. Faded areas could not be checked. Only shown when the photo has a clear camera pattern.</td></tr>
+                        <tr><td><strong>Sensor fingerprint (optional)</strong></td><td>Compares the photo with the tiny flaws of your own phone's sensor, learned once from your own photos.</td><td>A match means your phone took it. If the labels claim your phone but the marks are missing, the tool points that out.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>A few words on the screen are worth knowing. <strong>Not run</strong> means a check was skipped, either because the pixels cannot be trusted or because no fingerprint was loaded. <strong>Hint, not counted</strong> means a pixel check reacted, but the file looks like a real camera photo, and phone processing is known to cause that. The details behind each check are in <a href="#labels">3.5</a> and <a href="#pixels">3.6</a>.</p>
+
+            <h4>Demo</h4>
+            <!-- DEMO VIDEO: save your recording as assets/ai-detector/demo.mp4, then replace the placeholder-box div below with:
+                 <video controls playsinline preload="metadata" src="assets/ai-detector/demo.mp4"></video> -->
+            <figure class="demo">
+                <div class="placeholder-box" style="margin: 0; border: none; border-radius: 0; aspect-ratio: 16 / 9; display: flex; flex-direction: column; justify-content: center;">
+                    <i class="fa fa-play-circle-o"></i>
+                    <p>Demo video coming soon</p>
+                </div>
+            </figure>
+            <figure class="demo">
+                <img src="assets/ai-detector/gui-signed.jpg" width="1180" height="800" alt="The tool showing the answer Signed: AI was used, for a ChatGPT image of a dog" loading="lazy">
+                <figcaption><strong>A ChatGPT download.</strong> OpenAI signs its images, so the tool can say it was made by AI and name who signed it.</figcaption>
+            </figure>
+            <figure class="demo">
+                <img src="assets/ai-detector/gui-map.jpg" width="1180" height="800" alt="The AI location map marking a pasted lake in red on a photo of noodles" loading="lazy">
+                <figcaption><strong>The AI location map.</strong> I pasted part of an AI image (the lake) into a photo of my noodles. Red marks where the camera pattern is missing, and faded areas could not be checked. This one worked, but many do not. I tried patches from 21 AI images on this photo, and the map marked something for only 8 of them. Moving each patch by a single pixel raised that to 18, because some generators leave a faint camera pattern of their own that can line up with the photo's.</figcaption>
+            </figure>
+            <figure class="demo">
+                <img src="assets/ai-detector/gui-disguised.jpg" width="1180" height="800" alt="The tool reporting that a disguised AI image claims to be from the user's phone but does not match its sensor fingerprint" loading="lazy">
+                <figcaption><strong>An AI image disguised as my phone's photo.</strong> I copied my phone's camera labels onto an AI image, and the camera file check believes them. The sensor fingerprint does not: the photo claims to be from my phone, but the fingerprint is not there.</figcaption>
+            </figure>
         </section>
 
         <!-- 4. RESULTS -->
@@ -772,7 +910,6 @@
                 <li>Test on camera JPEGs from DSLR and mirrorless cameras.</li>
                 <li>A pixel check for generators that leave no upsampling grid, and a way to tell an AI decoder's grid apart from an ordinarily enlarged photo.</li>
                 <li>Test the location map on real AI edits (inpainting, Generative Fill, phone AI editors).</li>
-                <li>A simple graphical interface.</li>
                 <li>Later: support for images shared through messaging and social media apps, and screenshots.</li>
             </ul>
         </section>
